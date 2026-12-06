@@ -49,7 +49,7 @@ export async function fetchEditors() {
 export async function fetchLeaderboard() {
     const list = await fetchList();
 
-    const scoreMap = {};
+    const scoreMap = Object.create(null);
     const errs = [];
     list.forEach(([level, err], rank) => {
         if (err) {

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+    <title>Developer editor · One More Funk List</title>
+    <link rel="stylesheet" href="css/pages/editor.css">
+    <script type="module" src="js/editor.js"></script>
+</head>
+<body>
+    <main>
+        <a href="./">Back to One More Funk List</a>
+        <h1>Developer editor</h1>
+        <form id="connect">
+            <p>Use a GitHub fine-grained personal access token for the OneMoreFunk-List repository with Contents write permission. The token is kept in memory until you disconnect or leave this page.</p>
+            <label>GitHub token <input id="token" type="password" autocomplete="off" required></label>
+            <button>Connect to GitHub</button>
+        </form>
+        <section id="workspace" hidden>
+            <button id="disconnect" type="button">Disconnect</button>
+            <form id="edit">
+                <fieldset id="fields">
+                    <label>Level <select id="level"></select></label>
+                    <label>Rank <input id="rank" type="number" min="1" step="1" required></label>
+                    <h2>Victors</h2>
+                    <p>Victors are 100% completions. Proof and refresh rate are optional.</p>
+                    <div id="victors"></div>
+                    <button id="add" type="button">Add victor</button>
+                    <button id="save">Save to GitHub</button>
+                </fieldset>
+            </form>
+        </section>
+        <p id="status" role="status"></p>
+    </main>
+    <template id="victor">
+        <fieldset class="victor">
+            <legend>Victor</legend>
+            <label>Player <input name="user" required></label>
+            <label>Proof URL <input name="link" type="url"></label>
+            <label>Refresh rate (Hz) <input name="hz" type="number" min="1" step="1"></label>
+            <label><input name="mobile" type="checkbox"> Mobile</label>
+            <button type="button">Remove victor</button>
+        </fieldset>
+    </template>
+</body>
+</html>
