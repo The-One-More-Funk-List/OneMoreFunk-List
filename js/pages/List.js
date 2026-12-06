@@ -102,6 +102,7 @@ export default {
                             </li>
                         </ol>
                     </template>
+                    <p><a class="link" href="./editor.html">Developer editor</a></p>
                     <h3>Submission Requirements</h3>
                     <p>
                         Achieved the record without using hacks (however, FPS bypass is allowed, up to 360fps)
