@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="css/pages/editor.css">
     <script type="module" src="js/editor.js"></script>
@@ -23,24 +23,26 @@
                 <fieldset id="fields">
                     <label>Level <select id="level"></select></label>
                     <label>Rank <input id="rank" type="number" min="1" step="1" required></label>
-                    <h2>Victors</h2>
-                    <p>Victors are 100% completions. Proof and refresh rate are optional.</p>
-                    <div id="victors"></div>
-                    <button id="add" type="button">Add victor</button>
+                    <h2>Player records</h2>
+                    <p>Set each player’s best percentage for this level. A 100% record counts as a victor.</p>
+                    <div id="records"></div>
+                    <button id="add" type="button">Add player record</button>
                     <button id="save">Save to GitHub</button>
                 </fieldset>
             </form>
         </section>
         <p id="status" role="status"></p>
     </main>
-    <template id="victor">
+    <datalist id="players"></datalist>
+    <template id="record">
         <fieldset class="victor">
-            <legend>Victor</legend>
-            <label>Player <input name="user" required></label>
+            <legend>Player record</legend>
+            <label>Player <input name="user" list="players" autocomplete="off" required></label>
+            <label>Highest completion (%) <input name="percent" type="number" min="1" max="100" step="1" required></label>
             <label>Proof URL <input name="link" type="url"></label>
             <label>Refresh rate (Hz) <input name="hz" type="number" min="1" step="1"></label>
             <label><input name="mobile" type="checkbox"> Mobile</label>
-            <button type="button">Remove victor</button>
+            <button type="button">Remove record</button>
         </fieldset>
     </template>
 </body>

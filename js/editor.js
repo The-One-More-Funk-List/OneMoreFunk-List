@@ -1,3 +1,5 @@
+import { fetchList } from './content.js';
+
 const repo = '/repos/The-One-More-Funk-List/OneMoreFunk-List';
 const branch = 'main';
 const $ = (id) => document.getElementById(id);
@@ -5,7 +7,10 @@ const connect = $('connect');
 const workspace = $('workspace');
 const select = $('level');
 const rank = $('rank');
-const victors = $('victors');
+const records = $('records');
+const playerNames = new Map();
+const playerKey = (name) => name.trim().toLowerCase();
+let playersRequest;
 let token, head, order, selected, level;
 let busy = false;
 let dirty = false;
@@ -59,10 +64,43 @@ async function readJson(path, ref) {
     ));
 }
 
-function addVictor(record = {}) {
-    const row = $('victor').content.firstElementChild.cloneNode(true);
+function rememberPlayers(levels) {
+    for (const { verifier, records } of levels) {
+        for (const name of [verifier, ...records.map((record) => record.user)]) {
+            if (typeof name === 'string' && playerKey(name)) {
+                playerNames.set(playerKey(name), name);
+            }
+        }
+    }
+    $('players').replaceChildren(...[...playerNames.values()]
+        .sort((a, b) => a.localeCompare(b))
+        .map((name) => new Option(name, name)));
+}
+
+function bestRecords(records) {
+    const best = new Map();
+    for (const record of records) {
+        const key = playerKey(record.user);
+        if (!best.has(key) || Number(record.percent) > Number(best.get(key).percent)) {
+            best.set(key, record);
+        }
+    }
+    return best;
+}
+
+function renderRecords() {
+    records.replaceChildren();
+    bestRecords(level.records).forEach(addRecord);
+}
+
+function addRecord(record) {
+    const row = $('record').content.firstElementChild.cloneNode(true);
     row.original = record;
-    row.querySelector('[name=user]').value = record.user ?? '';
+    record ??= {};
+    const player = row.querySelector('[name=user]');
+    player.value = record.user ?? '';
+    player.readOnly = Boolean(row.original);
+    row.querySelector('[name=percent]').value = record.percent ?? '';
     row.querySelector('[name=link]').value = record.link ?? '';
     row.querySelector('[name=hz]').value = record.hz ?? '';
     row.querySelector('[name=mobile]').checked = Boolean(record.mobile);
@@ -70,7 +108,7 @@ function addVictor(record = {}) {
         row.remove();
         dirty = true;
     };
-    victors.append(row);
+    records.append(row);
 }
 
 async function loadLevel(path, ref) {
@@ -80,8 +118,8 @@ async function loadLevel(path, ref) {
     selected = path;
     select.value = path;
     rank.value = order.indexOf(path) + 1;
-    victors.replaceChildren();
-    data.records.filter((record) => record.percent === 100).forEach(addVictor);
+    rememberPlayers([data]);
+    renderRecords();
     dirty = false;
 }
 
@@ -109,6 +147,9 @@ connect.onsubmit = (event) => {
             connect.hidden = true;
             workspace.hidden = false;
             status('Connected to GitHub.');
+            playersRequest ??= fetchList()
+                .then((list) => rememberPlayers((list ?? []).flatMap(([level]) => level ? [level] : [])))
+                .catch(() => { playersRequest = undefined; });
         } catch (error) {
             token = undefined;
             throw error;
@@ -120,7 +161,7 @@ $('disconnect').onclick = () => {
     if (dirty && !confirm('Discard unsaved changes?')) return;
     token = undefined;
     dirty = false;
-    victors.replaceChildren();
+    records.replaceChildren();
     workspace.hidden = true;
     connect.hidden = false;
     status('Disconnected.');
@@ -141,7 +182,8 @@ $('edit').oninput = (event) => {
     if (event.target !== select) dirty = true;
 };
 $('add').onclick = () => {
-    addVictor();
+    addRecord();
+    records.lastElementChild.querySelector('[name=user]').focus();
     dirty = true;
 };
 window.addEventListener('pagehide', (event) => {
@@ -153,25 +195,49 @@ window.addEventListener('pagehide', (event) => {
     }
 });
 
-function readVictors() {
-    return Array.from(victors.children, (row) => {
+function readRecords() {
+    const best = bestRecords(level.records);
+    const edits = new Map();
+    for (const row of records.children) {
         const user = row.querySelector('[name=user]').value.trim();
         const link = row.querySelector('[name=link]').value.trim();
         const hz = row.querySelector('[name=hz]').valueAsNumber;
         const mobile = row.querySelector('[name=mobile]').checked;
-        if (!user) throw new Error('Enter a player name for every victor.');
+        const percent = row.querySelector('[name=percent]').valueAsNumber;
+        if (!user) throw new Error('Enter a player name for every record.');
+        if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+            throw new Error('Enter a whole percentage from 1 to 100 for ' + user + '.');
+        }
+        const key = playerKey(user);
+        if (edits.has(key) || (!row.original && best.has(key))) {
+            throw new Error('Edit the existing record for ' + user + ' instead of adding a duplicate.');
+        }
+        if (level.records.some((record) => record !== row.original &&
+            playerKey(record.user) === key && Number(record.percent) > percent)) {
+            throw new Error(user + ' has another saved record above ' + percent + '%.');
+        }
         if (link && !['https:', 'http:'].includes(new URL(link).protocol)) {
             throw new Error('Proof URLs must begin with https:// or http://.');
         }
-        const record = { ...row.original, user, percent: 100 };
+        const record = { ...row.original, user: row.original?.user ?? user, percent };
         if (link) record.link = link;
         else delete record.link;
         if (Number.isFinite(hz)) record.hz = hz;
         else delete record.hz;
         if (mobile) record.mobile = true;
         else if (record.mobile) delete record.mobile;
-        return record;
+        edits.set(key, record);
+    }
+
+    const updated = level.records.flatMap((record) => {
+        const key = playerKey(record.user);
+        if (best.get(key) !== record) return [record];
+        if (!edits.has(key)) return [];
+        const edit = edits.get(key);
+        edits.delete(key);
+        return [edit];
     });
+    return updated.concat([...edits.values()]);
 }
 
 $('edit').onsubmit = (event) => {
@@ -181,8 +247,7 @@ $('edit').onsubmit = (event) => {
             status('There are no changes to save.');
             return;
         }
-        const newVictors = readVictors();
-        const oldVictors = level.records.filter((record) => record.percent === 100);
+        const updatedRecords = readRecords();
         const nextOrder = [...order];
         nextOrder.splice(order.indexOf(selected), 1);
         nextOrder.splice(rank.valueAsNumber - 1, 0, selected);
@@ -197,12 +262,8 @@ $('edit').onsubmit = (event) => {
             });
         }
         if (JSON.stringify(nextOrder) !== JSON.stringify(order)) write('_list', nextOrder);
-        if (JSON.stringify(newVictors) !== JSON.stringify(oldVictors)) {
-            let index = 0;
-            nextLevel.records = level.records.flatMap((record) => {
-                if (record.percent !== 100) return [record];
-                return index < newVictors.length ? [newVictors[index++]] : [];
-            }).concat(newVictors.slice(index));
+        if (JSON.stringify(updatedRecords) !== JSON.stringify(level.records)) {
+            nextLevel.records = updatedRecords;
             write(selected, nextLevel);
         }
         if (!changes.length) {
@@ -233,6 +294,8 @@ $('edit').onsubmit = (event) => {
         head = commit.sha;
         order = nextOrder;
         level = nextLevel;
+        rememberPlayers([level]);
+        renderRecords();
         select.replaceChildren(...order.map((path) => new Option(path, path)));
         select.value = selected;
         dirty = false;
