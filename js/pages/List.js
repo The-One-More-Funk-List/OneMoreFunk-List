@@ -84,7 +84,7 @@ export default {
                     </table>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
-                    <p>(ノಠ益ಠ)ノ彡┻━┻</p>
+                    <p>{{ list?.length === 0 ? 'No levels are currently listed.' : '(ノಠ益ಠ)ノ彡┻━┻' }}</p>
                 </div>
             </div>
             <div class="meta-container">
@@ -135,7 +135,7 @@ export default {
     }),
     computed: {
         level() {
-            return this.list[this.selected][0];
+            return this.list?.[this.selected]?.[0];
         },
         video() {
             if (!this.level.showcase) {

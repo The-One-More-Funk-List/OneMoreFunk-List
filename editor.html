@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
-    <link rel="stylesheet" href="css/pages/editor.css?v=level-management">
-    <script type="module" src="js/editor.js?v=level-management"></script>
+    <link rel="stylesheet" href="css/pages/editor.css?v=level-visibility">
+    <script type="module" src="js/editor.js?v=level-visibility"></script>
 </head>
 <body>
     <main>
@@ -33,10 +33,15 @@
                     <ol id="level-order" aria-label="Level rankings"></ol>
                 </aside>
                 <form id="edit">
+                    <p id="empty-levels" hidden>No levels yet. Use Add level to create one.</p>
                     <fieldset id="fields">
                         <h2 id="level-heading">Level details</h2>
+                        <div class="toolbar">
+                            <label><input id="disabled" type="checkbox"> Hide this level from the public list</label>
+                            <button id="delete-level" type="button">Delete level</button>
+                        </div>
                         <button id="discard-new" type="button" hidden>Discard new level</button>
-                        <label>Rank <input id="rank" type="number" min="1" step="1" required></label>
+                        <label>List position (including hidden levels) <input id="rank" type="number" min="1" step="1" required></label>
                         <div class="level-fields">
                             <label>Level name <input id="name" required></label>
                             <label>Geometry Dash ID <input id="level-id" type="number" min="1" step="1" required></label>

@@ -18,6 +18,8 @@ const names = new Map();
 const publishedNames = new Map();
 const originals = new Map();
 const drafts = new Map();
+const deleted = new Set();
+const publishedDisabled = new Set();
 let loadedOrder, dragged;
 let dropTarget;
 const rank = $('rank');
@@ -76,7 +78,7 @@ async function run(work, prepare) {
     } finally {
         busy = false;
         connect.querySelector('button').disabled = false;
-        $('fields').disabled = false;
+        $('fields').disabled = !selected;
         $('disconnect').disabled = false;
         $('new-level').disabled = false;
         $('save').disabled = false;
@@ -141,6 +143,10 @@ function addRecord(record) {
 function showLevel(path, data) {
     selected = path;
     level = data;
+    $('empty-levels').hidden = true;
+    $('fields').hidden = false;
+    $('disabled').checked = data.disabled === true;
+    $('delete-level').hidden = !originals.has(path);
     $('level-heading').textContent = data.name || 'New level';
     $('discard-new').hidden = originals.has(path);
     for (const [key, id] of Object.entries(metadataFields)) {
@@ -151,7 +157,19 @@ function showLevel(path, data) {
     renderRanking();
 }
 
+function showEmpty() {
+    selected = undefined;
+    level = undefined;
+    $('fields').hidden = true;
+    $('empty-levels').hidden = false;
+    renderRanking();
+}
+
 async function openLevel(path) {
+    if (!path) {
+        showEmpty();
+        return;
+    }
     if (!originals.has(path) && !drafts.has(path)) {
         const data = await readJson(path + '.json', head);
         if (!Array.isArray(data.records)) throw new Error('This level has an invalid records list.');
@@ -173,6 +191,7 @@ function isYouTubeVideo(value) {
 }
 
 function stageLevel() {
+    if (!selected) return;
     if (!form.reportValidity()) {
         throw new Error('Complete the highlighted fields for this level first.');
     }
@@ -199,6 +218,8 @@ function stageLevel() {
             updated[key] = value;
         }
     }
+    if ($('disabled').checked) updated.disabled = true;
+    else delete updated.disabled;
     drafts.set(selected, updated);
     names.set(selected, updated.name);
 }
@@ -225,14 +246,23 @@ function clearDrop() {
 
 function renderRanking() {
     rank.max = order.length;
-    rank.value = order.indexOf(selected) + 1;
+    rank.value = selected ? order.indexOf(selected) + 1 : '';
     const scrollTop = ranking.scrollTop;
+    let publicRank = 0;
     ranking.replaceChildren(...order.map((path, index) => {
         const row = document.createElement('li');
         const pick = document.createElement('button');
         const name = names.get(path) ?? publishedNames.get(path) ?? path;
         pick.type = 'button';
-        pick.textContent = (index < 75 ? '#' + (index + 1) : 'Legacy ' + (index + 1)) + ' ' + name;
+        const data = drafts.get(path) ?? originals.get(path);
+        const disabled = path === selected ? $('disabled').checked :
+            data ? data.disabled === true : publishedDisabled.has(path);
+        if (disabled) {
+            pick.textContent = 'Hidden · ' + name;
+        } else {
+            publicRank++;
+            pick.textContent = (publicRank <= 75 ? '#' + publicRank : 'Legacy ' + publicRank) + ' ' + name;
+        }
         if (path === selected) pick.setAttribute('aria-current', 'true');
         pick.draggable = true;
         pick.onclick = () => {
@@ -292,6 +322,8 @@ function renderRanking() {
     ranking.scrollTop = scrollTop;
 }
 
+$('disabled').onchange = () => renderRanking();
+
 rank.onchange = () => {
     if (rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
 };
@@ -307,14 +339,28 @@ $('new-level').onclick = () => run(async () => {
     status('New level added at the bottom. Move it to its intended rank before saving.');
 }, stageLevel);
 
-$('discard-new').onclick = () => run(async () => {
-    if (!confirm('Discard this new level?')) return;
+async function removeSelected() {
     const path = selected;
-    await openLevel(order.find((entry) => entry !== path));
-    order.splice(order.indexOf(path), 1);
+    const index = order.indexOf(path);
+    await openLevel(order[index + 1] ?? order[index - 1]);
+    order.splice(index, 1);
     drafts.delete(path);
     names.delete(path);
+    dirty = true;
     renderRanking();
+}
+
+$('delete-level').onclick = () => run(async () => {
+    const path = selected;
+    if (!confirm('Delete "' + level.name + '" and all of its records when you save?')) return;
+    await removeSelected();
+    deleted.add(path);
+    status('Level marked for deletion. Save all changes to apply it.');
+});
+
+$('discard-new').onclick = () => run(async () => {
+    if (!confirm('Discard this new level?')) return;
+    await removeSelected();
     status('New level discarded.');
 });
 
@@ -331,7 +377,7 @@ connect.onsubmit = (event) => {
             }
             head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
             order = await readJson('_list.json', head);
-            if (!Array.isArray(order) || !order.length ||
+            if (!Array.isArray(order) ||
                 order.some((path) => typeof path !== 'string' || !path || path.includes('/')) ||
                 new Set(order).size !== order.length) {
                 throw new Error('The ranking file is invalid.');
@@ -339,18 +385,20 @@ connect.onsubmit = (event) => {
             loadedOrder = [...order];
             originals.clear();
             drafts.clear();
+            deleted.clear();
             names.clear();
             await openLevel(order[0]);
             dirty = false;
             connect.hidden = true;
             workspace.hidden = false;
             status('Connected to GitHub.');
-            playersRequest ??= fetchList()
+            playersRequest ??= fetchList({ includeDisabled: true })
                 .then((list) => {
                     const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
                     rememberPlayers(levels);
                     for (const data of levels) {
                         publishedNames.set(data.path, data.name);
+                        if (data.disabled === true) publishedDisabled.add(data.path);
                     }
                     // A deployment can finish loading while a drag is in progress.
                     if (!dragged && !busy && token && !dirty) renderRanking();
@@ -453,6 +501,9 @@ form.onsubmit = (event) => {
         for (const [path, data] of drafts) {
             if (JSON.stringify(data) !== JSON.stringify(originals.get(path))) write(path, data);
         }
+        for (const path of deleted) {
+            changes.push({ path: 'data/' + path + '.json', mode: '100644', type: 'blob', sha: null });
+        }
         if (!changes.length) {
             dirty = false;
             status('There are no changes to save.');
@@ -482,7 +533,9 @@ form.onsubmit = (event) => {
         loadedOrder = [...order];
         for (const [path, data] of drafts) originals.set(path, data);
         drafts.clear();
-        showLevel(selected, originals.get(selected));
+        for (const path of deleted) originals.delete(path);
+        deleted.clear();
+        if (selected) showLevel(selected, originals.get(selected));
         dirty = false;
         status('Saved to GitHub. The live list will update after the next deployment.');
     }, () => {

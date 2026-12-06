@@ -5,11 +5,11 @@ import { round, score } from './score.js';
  */
 const dir = '/data';
 
-export async function fetchList() {
+export async function fetchList({ includeDisabled = false } = {}) {
     const listResult = await fetch(`${dir}/_list.json`);
     try {
         const list = await listResult.json();
-        return await Promise.all(
+        const levels = await Promise.all(
             list.map(async (path, rank) => {
                 const levelResult = await fetch(`${dir}/${path}.json`);
                 try {
@@ -30,6 +30,7 @@ export async function fetchList() {
                 }
             }),
         );
+        return includeDisabled ? levels : levels.filter(([level]) => level?.disabled !== true);
     } catch {
         console.error(`Failed to load list.`);
         return null;
