@@ -8,5 +8,10 @@
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/V1jkTivHHGU",
     "percentToQualify": "80",
-    "records": []
+    "records": [
+        {
+            "user": "Alexmoss27611",
+            "percent": 100
+        }
+    ]
 }
