@@ -29,7 +29,7 @@ export default {
                             <p v-else class="type-label-lg">Legacy</p>
                         </td>
                         <td class="level" :class="{ 'active': selected == i, 'error': !level }">
-                            <button @click="selected = i">
+                            <button @click="selected = i; toggledShowcase = false">
                                 <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                             </button>
                         </td>
@@ -40,6 +40,9 @@ export default {
                 <div class="level" v-if="level">
                     <h1>{{ level.name }}</h1>
                     <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
+                    <button v-if="level.showcase" type="button" @click="toggledShowcase = !toggledShowcase">
+                        {{ toggledShowcase ? 'Show verification' : 'Show showcase' }}
+                    </button>
                     <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
                     <ul class="stats">
                         <li>
@@ -125,6 +128,7 @@ export default {
         editors: [],
         loading: true,
         selected: 0,
+        toggledShowcase: false,
         errors: [],
         roleIconMap,
         store

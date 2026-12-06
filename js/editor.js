@@ -1,11 +1,25 @@
 import { fetchList } from './content.js';
+import { getYoutubeIdFromUrl } from './util.js';
 
 const repo = '/repos/The-One-More-Funk-List/OneMoreFunk-List';
 const branch = 'main';
 const $ = (id) => document.getElementById(id);
 const connect = $('connect');
 const workspace = $('workspace');
-const select = $('level');
+const form = $('edit');
+const ranking = $('level-order');
+const metadataFields = {
+    name: 'name', id: 'level-id', author: 'author', creators: 'creators',
+    verifier: 'verifier', percentToQualify: 'qualification', verification: 'verification',
+    showcase: 'showcase', password: 'password', handcam: 'handcam',
+};
+const optionalFields = new Set(['showcase', 'password', 'handcam']);
+const names = new Map();
+const publishedNames = new Map();
+const originals = new Map();
+const drafts = new Map();
+let loadedOrder, dragged;
+let dropTarget;
 const rank = $('rank');
 const records = $('records');
 const playerNames = new Map();
@@ -39,12 +53,22 @@ function status(message) {
     $('status').textContent = message;
 }
 
-async function run(work) {
+async function run(work, prepare) {
     if (busy) return;
     busy = true;
+    try {
+        prepare?.();
+    } catch (error) {
+        busy = false;
+        status(error.message);
+        return;
+    }
     connect.querySelector('button').disabled = true;
     $('fields').disabled = true;
     $('disconnect').disabled = true;
+    $('new-level').disabled = true;
+    $('save').disabled = true;
+    ranking.inert = true;
     try {
         await work();
     } catch (error) {
@@ -54,6 +78,9 @@ async function run(work) {
         connect.querySelector('button').disabled = false;
         $('fields').disabled = false;
         $('disconnect').disabled = false;
+        $('new-level').disabled = false;
+        $('save').disabled = false;
+        ranking.inert = false;
     }
 }
 
@@ -111,17 +138,185 @@ function addRecord(record) {
     records.append(row);
 }
 
-async function loadLevel(path, ref) {
-    const data = await readJson(path + '.json', ref);
-    if (!Array.isArray(data.records)) throw new Error('This level has an invalid records list.');
-    level = data;
+function showLevel(path, data) {
     selected = path;
-    select.value = path;
-    rank.value = order.indexOf(path) + 1;
+    level = data;
+    $('level-heading').textContent = data.name || 'New level';
+    $('discard-new').hidden = originals.has(path);
+    for (const [key, id] of Object.entries(metadataFields)) {
+        $(id).value = key === 'creators' ? (data.creators ?? []).join('\n') : (data[key] ?? '');
+    }
     rememberPlayers([data]);
     renderRecords();
-    dirty = false;
+    renderRanking();
 }
+
+async function openLevel(path) {
+    if (!originals.has(path) && !drafts.has(path)) {
+        const data = await readJson(path + '.json', head);
+        if (!Array.isArray(data.records)) throw new Error('This level has an invalid records list.');
+        originals.set(path, data);
+        names.set(path, data.name);
+    }
+    showLevel(path, drafts.get(path) ?? originals.get(path));
+}
+
+function isYouTubeVideo(value) {
+    try {
+        const url = new URL(value);
+        return ['https:', 'http:'].includes(url.protocol) &&
+            /^(?:[a-z]+\.)?(?:youtube\.com|youtu\.be)$/.test(url.hostname) &&
+            /^[\w-]{11}$/.test(getYoutubeIdFromUrl(value));
+    } catch {
+        return false;
+    }
+}
+
+function stageLevel() {
+    if (!form.reportValidity()) {
+        throw new Error('Complete the highlighted fields for this level first.');
+    }
+    const updated = { ...level, records: readRecords() };
+    for (const [key, id] of Object.entries(metadataFields)) {
+        const input = $(id);
+        const value = input.value.trim();
+        if (optionalFields.has(key) && !value) {
+            if (level[key]) delete updated[key];
+            continue;
+        }
+        if (key === 'creators') {
+            updated[key] = value.split('\n').map((name) => name.trim()).filter(Boolean);
+        } else if (key === 'id') {
+            if (!Number.isSafeInteger(input.valueAsNumber)) throw new Error('Enter a valid level ID.');
+            updated[key] = input.valueAsNumber;
+        } else if (key === 'verification' || key === 'showcase') {
+            if (value !== level[key] && !isYouTubeVideo(value)) {
+                throw new Error('Enter a YouTube URL for the ' + key + ' video.');
+            }
+            updated[key] = value;
+        } else {
+            if (!value) throw new Error('Enter a value for ' + input.labels[0].textContent.trim() + '.');
+            updated[key] = value;
+        }
+    }
+    drafts.set(selected, updated);
+    names.set(selected, updated.name);
+}
+
+function moveLevel(path, index, focusControl) {
+    const from = order.indexOf(path);
+    if (from < 0 || index < 0 || index >= order.length || index === from) return;
+    order.splice(from, 1);
+    order.splice(index, 0, path);
+    dirty = true;
+    renderRanking();
+    if (focusControl) {
+        const row = ranking.children[index];
+        const button = row.querySelector('[data-move="' + focusControl + '"]');
+        (button.disabled ? row.firstElementChild : button).focus();
+    }
+    status((names.get(path) ?? publishedNames.get(path) ?? path) + ' moved to position ' + (index + 1) + '.');
+}
+
+function clearDrop() {
+    dropTarget?.classList.remove('drop-before', 'drop-after');
+    dropTarget = undefined;
+}
+
+function renderRanking() {
+    rank.max = order.length;
+    rank.value = order.indexOf(selected) + 1;
+    const scrollTop = ranking.scrollTop;
+    ranking.replaceChildren(...order.map((path, index) => {
+        const row = document.createElement('li');
+        const pick = document.createElement('button');
+        const name = names.get(path) ?? publishedNames.get(path) ?? path;
+        pick.type = 'button';
+        pick.textContent = (index < 75 ? '#' + (index + 1) : 'Legacy ' + (index + 1)) + ' ' + name;
+        if (path === selected) pick.setAttribute('aria-current', 'true');
+        pick.draggable = true;
+        pick.onclick = () => {
+            if (selected === path) return;
+            run(async () => {
+                await openLevel(path);
+                status('');
+            }, stageLevel);
+        };
+        pick.ondragstart = (event) => {
+            dragged = path;
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData('text/plain', path);
+        };
+        pick.ondragend = () => {
+            dragged = undefined;
+            clearDrop();
+        };
+        const after = (event) => {
+            const bounds = row.getBoundingClientRect();
+            return event.clientY > bounds.top + bounds.height / 2;
+        };
+        row.ondragover = (event) => {
+            if (!dragged || dragged === path) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            clearDrop();
+            dropTarget = row;
+            row.classList.add(after(event) ? 'drop-after' : 'drop-before');
+        };
+        row.ondragleave = (event) => {
+            if (!row.contains(event.relatedTarget) && dropTarget === row) clearDrop();
+        };
+        row.ondrop = (event) => {
+            if (!dragged || dragged === path) return;
+            event.preventDefault();
+            const destination = index + Number(after(event)) - Number(order.indexOf(dragged) < index);
+            const pathToMove = dragged;
+            dragged = undefined;
+            clearDrop();
+            moveLevel(pathToMove, destination);
+        };
+        row.append(pick);
+        for (const direction of [-1, 1]) {
+            const move = document.createElement('button');
+            const label = direction < 0 ? 'up' : 'down';
+            move.type = 'button';
+            move.textContent = direction < 0 ? '↑' : '↓';
+            move.dataset.move = label;
+            move.setAttribute('aria-label', 'Move ' + name + ' ' + label);
+            move.disabled = !order[index + direction];
+            move.onclick = () => moveLevel(path, index + direction, label);
+            row.append(move);
+        }
+        return row;
+    }));
+    ranking.scrollTop = scrollTop;
+}
+
+rank.onchange = () => {
+    if (rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
+};
+
+$('new-level').onclick = () => run(async () => {
+    const path = 'level-' + crypto.randomUUID();
+    const data = { name: '', creators: [], percentToQualify: '100', records: [] };
+    names.set(path, 'New level');
+    drafts.set(path, data);
+    order.push(path);
+    dirty = true;
+    showLevel(path, data);
+    status('New level added at the bottom. Move it to its intended rank before saving.');
+}, stageLevel);
+
+$('discard-new').onclick = () => run(async () => {
+    if (!confirm('Discard this new level?')) return;
+    const path = selected;
+    await openLevel(order.find((entry) => entry !== path));
+    order.splice(order.indexOf(path), 1);
+    drafts.delete(path);
+    names.delete(path);
+    renderRanking();
+    status('New level discarded.');
+});
 
 connect.onsubmit = (event) => {
     event.preventDefault();
@@ -141,14 +336,25 @@ connect.onsubmit = (event) => {
                 new Set(order).size !== order.length) {
                 throw new Error('The ranking file is invalid.');
             }
-            select.replaceChildren(...order.map((path) => new Option(path, path)));
-            rank.max = order.length;
-            await loadLevel(order[0], head);
+            loadedOrder = [...order];
+            originals.clear();
+            drafts.clear();
+            names.clear();
+            await openLevel(order[0]);
+            dirty = false;
             connect.hidden = true;
             workspace.hidden = false;
             status('Connected to GitHub.');
             playersRequest ??= fetchList()
-                .then((list) => rememberPlayers((list ?? []).flatMap(([level]) => level ? [level] : [])))
+                .then((list) => {
+                    const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
+                    rememberPlayers(levels);
+                    for (const data of levels) {
+                        publishedNames.set(data.path, data.name);
+                    }
+                    // A deployment can finish loading while a drag is in progress.
+                    if (!dragged && !busy && token && !dirty) renderRanking();
+                })
                 .catch(() => { playersRequest = undefined; });
         } catch (error) {
             token = undefined;
@@ -167,20 +373,7 @@ $('disconnect').onclick = () => {
     status('Disconnected.');
 };
 
-select.onchange = () => {
-    const path = select.value;
-    select.value = selected;
-    if (dirty && !confirm('Discard unsaved changes?')) return;
-    run(async () => {
-        status('Loading level…');
-        await loadLevel(path, head);
-        status('');
-    });
-};
-
-$('edit').oninput = (event) => {
-    if (event.target !== select) dirty = true;
-};
+form.oninput = () => { dirty = true; };
 $('add').onclick = () => {
     addRecord();
     records.lastElementChild.querySelector('[name=user]').focus();
@@ -240,18 +433,13 @@ function readRecords() {
     return updated.concat([...edits.values()]);
 }
 
-$('edit').onsubmit = (event) => {
+form.onsubmit = (event) => {
     event.preventDefault();
     run(async () => {
         if (!dirty) {
             status('There are no changes to save.');
             return;
         }
-        const updatedRecords = readRecords();
-        const nextOrder = [...order];
-        nextOrder.splice(order.indexOf(selected), 1);
-        nextOrder.splice(rank.valueAsNumber - 1, 0, selected);
-        const nextLevel = { ...level };
         const changes = [];
         function write(path, value) {
             changes.push({
@@ -261,10 +449,9 @@ $('edit').onsubmit = (event) => {
                 content: JSON.stringify(value, null, 4) + '\n',
             });
         }
-        if (JSON.stringify(nextOrder) !== JSON.stringify(order)) write('_list', nextOrder);
-        if (JSON.stringify(updatedRecords) !== JSON.stringify(level.records)) {
-            nextLevel.records = updatedRecords;
-            write(selected, nextLevel);
+        if (JSON.stringify(order) !== JSON.stringify(loadedOrder)) write('_list', order);
+        for (const [path, data] of drafts) {
+            if (JSON.stringify(data) !== JSON.stringify(originals.get(path))) write(path, data);
         }
         if (!changes.length) {
             dirty = false;
@@ -283,7 +470,7 @@ $('edit').onsubmit = (event) => {
             tree: changes,
         });
         const commit = await github(repo + '/git/commits', 'POST', {
-            message: 'Update list entry for ' + selected,
+            message: 'Update demon list rankings and level details',
             tree: tree.sha,
             parents: [head],
         });
@@ -292,13 +479,15 @@ $('edit').onsubmit = (event) => {
             force: false,
         });
         head = commit.sha;
-        order = nextOrder;
-        level = nextLevel;
-        rememberPlayers([level]);
-        renderRecords();
-        select.replaceChildren(...order.map((path) => new Option(path, path)));
-        select.value = selected;
+        loadedOrder = [...order];
+        for (const [path, data] of drafts) originals.set(path, data);
+        drafts.clear();
+        showLevel(selected, originals.get(selected));
         dirty = false;
         status('Saved to GitHub. The live list will update after the next deployment.');
+    }, () => {
+        if (!dirty) return;
+        stageLevel();
+        moveLevel(selected, rank.valueAsNumber - 1);
     });
 };

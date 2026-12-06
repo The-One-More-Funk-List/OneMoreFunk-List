@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
-    <link rel="stylesheet" href="css/pages/editor.css">
-    <script type="module" src="js/editor.js"></script>
+    <link rel="stylesheet" href="css/pages/editor.css?v=level-management">
+    <script type="module" src="js/editor.js?v=level-management"></script>
 </head>
 <body>
     <main>
@@ -17,21 +17,46 @@
             <label>GitHub token <input id="token" type="password" autocomplete="off" required></label>
             <button>Connect to GitHub</button>
         </form>
-        <section id="workspace" hidden>
-            <button id="disconnect" type="button">Disconnect</button>
-            <form id="edit">
-                <fieldset id="fields">
-                    <label>Level <select id="level"></select></label>
-                    <label>Rank <input id="rank" type="number" min="1" step="1" required></label>
-                    <h2>Player records</h2>
-                    <p>Set each player’s best percentage for this level. A 100% record counts as a victor.</p>
-                    <div id="records"></div>
-                    <button id="add" type="button">Add player record</button>
-                    <button id="save">Save to GitHub</button>
-                </fieldset>
-            </form>
-        </section>
         <p id="status" role="status"></p>
+        <section id="workspace" hidden>
+            <div class="toolbar">
+                <button id="disconnect" type="button">Disconnect</button>
+                <button id="save" type="submit" form="edit">Save all changes to GitHub</button>
+            </div>
+            <div class="editor-layout">
+                <aside>
+                    <div class="toolbar">
+                        <h2>Level rankings</h2>
+                        <button id="new-level" type="button">Add level</button>
+                    </div>
+                    <p>Drag levels to reorder them, or use the move buttons.</p>
+                    <ol id="level-order" aria-label="Level rankings"></ol>
+                </aside>
+                <form id="edit">
+                    <fieldset id="fields">
+                        <h2 id="level-heading">Level details</h2>
+                        <button id="discard-new" type="button" hidden>Discard new level</button>
+                        <label>Rank <input id="rank" type="number" min="1" step="1" required></label>
+                        <div class="level-fields">
+                            <label>Level name <input id="name" required></label>
+                            <label>Geometry Dash ID <input id="level-id" type="number" min="1" step="1" required></label>
+                            <label>Author <input id="author" required></label>
+                            <label>Creators, one per line <textarea id="creators" rows="3"></textarea></label>
+                            <label>Verifier <input id="verifier" list="players" required></label>
+                            <label>Minimum qualifying completion (%) <input id="qualification" type="number" min="1" max="100" step="1" required></label>
+                            <label>Verification video URL <input id="verification" type="url" required></label>
+                            <label>Showcase video URL <input id="showcase" type="url"></label>
+                            <label>Copy password <input id="password"></label>
+                            <label>Handcam requirement <input id="handcam"></label>
+                        </div>
+                        <h2>Player records</h2>
+                        <p>Set each player’s best percentage for this level. A 100% record counts as a victor.</p>
+                        <div id="records"></div>
+                        <button id="add" type="button">Add player record</button>
+                    </fieldset>
+                </form>
+            </div>
+        </section>
     </main>
     <datalist id="players"></datalist>
     <template id="record">
