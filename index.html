@@ -164,6 +164,12 @@
                 background: #171023;
             }
 
+            .page-list .list-container {
+                max-height: clamp(16rem, 70vh, 42rem);
+                overflow-y: auto;
+                scrollbar-gutter: stable;
+                scrollbar-color: var(--accent) var(--surface);
+            }
             .page-list .list, .page-leaderboard .board { width: 100%; }
             .page-list .list .rank, .page-leaderboard .board .rank {
                 color: var(--accent);
@@ -244,7 +250,7 @@
                 header .nav { flex: 1 0 100%; }
                 .nav .nav__tab { padding-inline: .55rem; }
                 .page-list, .page-leaderboard, .page-roulette { grid-template-columns: minmax(0, 1fr); }
-                .page-list .list-container { max-height: 14rem; overflow-y: auto; }
+                .page-list .list-container { max-height: 14rem; }
                 .page-leaderboard .error-container,
                 .page-leaderboard .board-container, .page-leaderboard .player-container,
                 .page-roulette .levels-container, .page-roulette .toasts-container {
