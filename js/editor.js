@@ -18,6 +18,8 @@ const names = new Map();
 const publishedNames = new Map();
 const originals = new Map();
 const drafts = new Map();
+const pendingForms = new Map();
+let formChanged = false;
 const deleted = new Set();
 const publishedDisabled = new Set();
 let loadedOrder, dragged;
@@ -180,10 +182,22 @@ function addRecord(record) {
     row.querySelector('[name=mobile]').checked = Boolean(record.mobile);
     row.querySelector('button').onclick = () => {
         row.remove();
+        formChanged = true;
         filterRecords();
         setDirty(true);
     };
     records.append(row);
+}
+
+function rememberForm() {
+    if (!selected || !formChanged) return;
+    pendingForms.set(selected, {
+        values: Object.values(metadataFields).map((id) => $(id).value),
+        disabled: $('disabled').checked,
+        rows: [...records.children],
+    });
+    const name = $('name').value.trim();
+    if (name) names.set(selected, name);
 }
 
 function showLevel(path, data) {
@@ -202,13 +216,24 @@ function showLevel(path, data) {
         $(id).value = key === 'creators' ? (data.creators ?? []).join('\n') : (data[key] ?? '');
     }
     rememberPlayers([data]);
-    renderRecords();
+    const pending = pendingForms.get(path);
+    formChanged = Boolean(pending);
+    if (pending) {
+        Object.values(metadataFields).forEach((id, index) => { $(id).value = pending.values[index]; });
+        $('disabled').checked = pending.disabled;
+        records.replaceChildren(...pending.rows);
+        filterRecords();
+    } else {
+        renderRecords();
+    }
     renderRanking();
 }
 
 function showEmpty() {
     selected = undefined;
     level = undefined;
+    formChanged = false;
+    records.replaceChildren();
     $('fields').hidden = true;
     $('empty-levels').hidden = false;
     renderRanking();
@@ -307,7 +332,7 @@ function renderRanking() {
         pick.type = 'button';
         const data = drafts.get(path) ?? originals.get(path);
         const disabled = path === selected ? $('disabled').checked :
-            data ? data.disabled === true : publishedDisabled.has(path);
+            pendingForms.get(path)?.disabled ?? (data ? data.disabled === true : publishedDisabled.has(path));
         if (disabled) {
             pick.textContent = 'Hidden · ' + name;
         } else {
@@ -323,7 +348,7 @@ function renderRanking() {
             run(async () => {
                 await openLevel(path);
                 status('');
-            }, stageLevel);
+            }, rememberForm);
         };
         pick.ondragstart = (event) => {
             dragged = path;
@@ -411,8 +436,9 @@ $('new-level').onclick = () => run(async () => {
     if (levelSearch) levelSearch.value = '';
     setDirty(true);
     showLevel(path, data);
+    formChanged = true;
     status('New level added at the bottom. Move it to its intended rank before saving.');
-}, stageLevel);
+}, rememberForm);
 
 async function removeSelected() {
     const path = selected;
@@ -420,6 +446,7 @@ async function removeSelected() {
     await openLevel(order[index + 1] ?? order[index - 1]);
     order.splice(index, 1);
     drafts.delete(path);
+    pendingForms.delete(path);
     names.delete(path);
     setDirty(true);
     renderRanking();
@@ -471,6 +498,7 @@ connect.onsubmit = (event) => {
             loadedOrder = [...order];
             originals.clear();
             drafts.clear();
+            pendingForms.clear();
             deleted.clear();
             names.clear();
             await openLevel(order[0]);
@@ -478,7 +506,8 @@ connect.onsubmit = (event) => {
             connect.hidden = true;
             workspace.hidden = false;
             status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
-            if (useLogin) loadInbox();
+            if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin;
+            showEditorPanel(false);
             playersRequest ??= fetchList({ includeDisabled: true })
                 .then((list) => {
                     const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
@@ -509,10 +538,15 @@ $('disconnect').onclick = () => run(async () => {
     status(useLogin ? 'Signed out.' : 'Disconnected.');
 });
 
-form.oninput = () => { setDirty(true); };
+form.oninput = (event) => {
+    if (event.target === recordSearch || event.target === rank) return;
+    formChanged = true;
+    setDirty(true);
+};
 $('add').onclick = () => {
     if (recordSearch) recordSearch.value = '';
     addRecord();
+    formChanged = true;
     filterRecords();
     records.lastElementChild.querySelector('[name=user]').focus();
     setDirty(true);
@@ -630,59 +664,106 @@ form.onsubmit = (event) => {
         status('Saved to GitHub. The live list will update after the next deployment.');
     }, () => {
         if (!dirty) return;
-        stageLevel();
-        moveLevel(selected, rank.valueAsNumber - 1);
+        if (rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
+        rememberForm();
+        const current = selected;
+        for (const path of [...pendingForms.keys()]) {
+            showLevel(path, drafts.get(path) ?? originals.get(path));
+            stageLevel();
+            pendingForms.delete(path);
+            formChanged = false;
+        }
+        if (current) showLevel(current, drafts.get(current) ?? originals.get(current));
     });
 };
 
+function showEditorPanel(showInbox) {
+    const navigation = $('editor-navigation');
+    if (!navigation) return;
+    $('level-workspace').hidden = showInbox;
+    $('submission-inbox').hidden = !showInbox;
+    $('levels-tab').setAttribute('aria-pressed', String(!showInbox));
+    $('submissions-tab').setAttribute('aria-pressed', String(showInbox));
+    $('save').hidden = showInbox;
+    if (showInbox) loadInbox();
+}
+
+let inboxRequest = 0;
+
 async function loadInbox() {
-    const container = $('submission-inbox');
-    if (!container) return;
     const results = $('submission-results');
-    container.hidden = false;
+    const filter = $('submission-view');
+    if (!results || !filter) return;
+    const view = filter.value;
+    const request = ++inboxRequest;
     results.textContent = 'Loading submissions…';
     try {
-        const { records: submissions } = await siteApi('records');
+        const { records: submissions } = await siteApi('records?view=' + view);
+        if (request !== inboxRequest) return;
         const cards = submissions.map((submission) => {
             const card = document.createElement('article');
             card.className = 'submission-card';
             const heading = document.createElement('h3');
-            heading.textContent = submission.player + ' · ' + submission.level + ' · ' + submission.percent + '%';
+            heading.textContent = submission.level;
+            const player = document.createElement('p');
+            player.textContent = submission.player + ' · ' + submission.percent + '%';
             const detail = document.createElement('p');
             detail.textContent = [
                 new Date(submission.created).toLocaleString(),
                 submission.hz ? submission.hz + ' Hz' : '',
                 submission.mobile ? 'Mobile' : '',
-                submission.notes,
             ].filter(Boolean).join(' · ');
+            const actions = document.createElement('div');
+            actions.className = 'submission-actions';
             const proof = document.createElement('a');
             proof.href = submission.proof;
             proof.target = '_blank';
             proof.rel = 'noopener noreferrer';
-            proof.textContent = 'Open proof video';
-            const review = document.createElement('button');
-            review.type = 'button';
-            review.textContent = 'Mark reviewed';
-            review.onclick = async () => {
-                review.disabled = true;
-                try {
-                    await siteApi('records', 'PATCH', { id: submission.id });
-                    await loadInbox();
-                } catch (error) {
-                    review.disabled = false;
-                    status(error.message);
+            proof.textContent = 'Watch proof';
+            actions.append(proof);
+
+            card.append(heading, player, detail);
+            if (submission.notes) {
+                const notes = document.createElement('p');
+                notes.className = 'submission-notes';
+                notes.textContent = submission.notes;
+                card.append(notes);
+            }
+
+            if (view === 'pending') {
+                for (const [action, label] of [['review', 'Mark reviewed'], ['deny', 'Deny']]) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.textContent = label;
+                    if (action === 'deny') button.className = 'danger';
+                    button.onclick = async () => {
+                        const buttons = [...actions.querySelectorAll('button')];
+                        buttons.forEach((control) => { control.disabled = true; });
+                        try {
+                            await siteApi('records', 'PATCH', { id: submission.id, action });
+                            status(action === 'deny' ? 'Submission denied.' : 'Submission marked reviewed.');
+                            await loadInbox();
+                        } catch (error) {
+                            buttons.forEach((control) => { control.disabled = false; });
+                            status(error.message);
+                        }
+                    };
+                    actions.append(button);
                 }
-            };
-            card.append(heading, detail, proof, review);
+            }
+            card.append(actions);
             return card;
         });
         results.replaceChildren(...cards);
-        if (!cards.length) results.textContent = 'No records awaiting review.';
+        if (!cards.length) results.textContent = view === 'denied' ? 'No denied submissions.' : 'No records awaiting review.';
     } catch (error) {
-        results.textContent = error.message;
+        if (request === inboxRequest) results.textContent = error.message;
     }
 }
 
+$('levels-tab')?.addEventListener('click', () => showEditorPanel(false));
+$('submissions-tab')?.addEventListener('click', () => showEditorPanel(true));
+$('submission-view')?.addEventListener('change', loadInbox);
 $('refresh-inbox')?.addEventListener('click', loadInbox);
 
 if ($('developer-credentials')) {
