@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS limits (
+    key TEXT NOT NULL, bucket INTEGER NOT NULL, expires INTEGER NOT NULL, count INTEGER NOT NULL,
+    PRIMARY KEY (key, bucket)
+);
+CREATE TABLE IF NOT EXISTS submissions (
+    id TEXT PRIMARY KEY, player TEXT NOT NULL, level TEXT NOT NULL, percent INTEGER NOT NULL,
+    proof TEXT NOT NULL, hz INTEGER, mobile INTEGER NOT NULL, notes TEXT NOT NULL,
+    created INTEGER NOT NULL, reviewed INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS inbox_index ON submissions (reviewed, created DESC);
