@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/pages/editor.css?v=editor-login">
-    <script type="module" src="js/editor.js?v=editor-login"></script>
+    <link rel="stylesheet" href="css/pages/editor.css?v=editor-review">
+    <script type="module" src="js/editor.js?v=editor-review"></script>
 </head>
 <body>
     <header>
@@ -38,12 +38,21 @@
                     <button id="save" class="primary" type="submit" form="edit">Save changes to GitHub</button>
                 </div>
             </div>
-            <details id="submission-inbox" hidden>
-                <summary>Incoming record submissions</summary>
-                <button id="refresh-inbox" type="button">Refresh submissions</button>
+            <nav id="editor-navigation" class="editor-navigation" aria-label="Editor workspace" hidden>
+                <button id="levels-tab" type="button" aria-controls="level-workspace" aria-pressed="true">Levels</button>
+                <button id="submissions-tab" type="button" aria-controls="submission-inbox" aria-pressed="false">Incoming Records</button>
+            </nav>
+            <section id="submission-inbox" aria-labelledby="inbox-title" hidden>
+                <div class="toolbar">
+                    <h2 id="inbox-title">Incoming Records</h2>
+                    <div class="inbox-controls">
+                        <label>Status <select id="submission-view"><option value="pending">Pending</option><option value="denied">Denied</option></select></label>
+                        <button id="refresh-inbox" type="button">Refresh</button>
+                    </div>
+                </div>
                 <div id="submission-results" aria-live="polite"></div>
-            </details>
-            <div class="editor-layout">
+            </section>
+            <div id="level-workspace" class="editor-layout">
                 <aside>
                     <div class="toolbar">
                         <h2>Level rankings</h2>
@@ -54,7 +63,7 @@
                     <p id="level-results" role="status"></p>
                     <ol id="level-order" aria-label="Level rankings"></ol>
                 </aside>
-                <form id="edit">
+                <form id="edit" novalidate>
                     <p id="empty-levels" hidden>No levels yet. Use Add level to create one.</p>
                     <fieldset id="fields">
                         <h2 id="level-heading">Level details</h2>
