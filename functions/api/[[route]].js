@@ -215,8 +215,8 @@ export async function onRequest({ request, env }) {
         if (route === '/api/github') return await github(request, env, url);
         if (route === '/api/records' && method === 'GET') {
             const { results } = await env.RECORDS_DB.prepare(
-                'SELECT id, player, level, percent, proof, hz, mobile, notes, created FROM submissions WHERE reviewed = 0 ORDER BY created DESC LIMIT 100'
-            ).all();
+                'SELECT id, player, level, percent, proof, hz, mobile, notes, created FROM submissions WHERE reviewed = ? ORDER BY created DESC LIMIT 100'
+            ).bind(url.searchParams.get('view') === 'denied' ? 2 : 0).all();
             return json({ records: results });
         }
         if (route === '/api/records' && method === 'PATCH') {
@@ -224,7 +224,12 @@ export async function onRequest({ request, env }) {
             if (typeof body?.id !== 'string' || !/^[a-f0-9-]{36}$/.test(body.id)) {
                 return json({ error: 'Invalid submission ID.' }, 400);
             }
-            await env.RECORDS_DB.prepare('UPDATE submissions SET reviewed = 1 WHERE id = ?').bind(body.id).run();
+            if (body.action !== undefined && !['review', 'deny'].includes(body.action)) {
+                return json({ error: 'Invalid submission action.' }, 400);
+            }
+            const result = await env.RECORDS_DB.prepare('UPDATE submissions SET reviewed = ? WHERE id = ? AND reviewed = 0')
+                .bind(body.action === 'deny' ? 2 : 1, body.id).run();
+            if (!result.meta.changes) return json({ error: 'This submission is no longer pending.' }, 409);
             return json({ ok: true });
         }
         return json({ error: 'This endpoint is unavailable.' }, 404);
