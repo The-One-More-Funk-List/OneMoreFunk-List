@@ -145,18 +145,49 @@ async function github(request, env, url) {
         return json({ error: 'Only level data can be changed through the editor.' }, 400);
     }
     if (method === 'PATCH' && body?.force !== false) return json({ error: 'Force updates are unavailable.' }, 400);
-    const upstream = await fetch('https://api.github.com' + repo + path, {
-        method, redirect: 'error',
-        headers: {
-            Authorization: 'Bearer ' + env.GITHUB_WRITE_TOKEN,
+    const token = env.GITHUB_WRITE_TOKEN.trim().replace(/^Bearer\s+/i, '');
+    const tokenUsable = /^[A-Za-z0-9_]+$/.test(token);
+    if (!tokenUsable && method !== 'GET') {
+        return json({ error: 'The saved GitHub token is malformed. Update GITHUB_WRITE_TOKEN in Cloudflare.' }, 503);
+    }
+
+    function upstreamRequest(authenticate) {
+        const headers = {
             Accept: 'application/vnd.github+json',
-            'Content-Type': 'application/json',
             'X-GitHub-Api-Version': '2022-11-28',
             'User-Agent': 'OneMoreFunkList-Editor'
-        },
-        body: body === undefined ? undefined : JSON.stringify(body)
-    });
-    const data = await upstream.json();
+        };
+        if (authenticate) headers.Authorization = 'Bearer ' + token;
+        if (body !== undefined) headers['Content-Type'] = 'application/json';
+        return fetch('https://api.github.com' + repo + path, {
+            method,
+            redirect: 'manual',
+            headers,
+            ...(body === undefined ? {} : { body: JSON.stringify(body) })
+        });
+    }
+
+    let upstream;
+    try {
+        if (tokenUsable) upstream = await upstreamRequest(true);
+    } catch {
+        if (method !== 'GET') return json({ error: 'The editor could not reach GitHub. Try saving again.' }, 502);
+    }
+    if (method === 'GET' && (!upstream || [401, 403, 404].includes(upstream.status))) {
+        try {
+            upstream = await upstreamRequest(false);
+        } catch {
+            return json({ error: 'The editor could not load the rankings from GitHub. Try again.' }, 502);
+        }
+    }
+    if (method !== 'GET' && [401, 403, 404].includes(upstream.status)) {
+        return json({ error: 'GitHub refused the save. Check that GITHUB_WRITE_TOKEN is active and has Contents write access to OneMoreFunk-List.' }, 502);
+    }
+    if (upstream.status >= 300 && upstream.status < 400) {
+        return json({ error: 'GitHub redirected the repository request. Check the repository configuration.' }, 502);
+    }
+    const data = await upstream.json().catch(() => null);
+    if (!data) return json({ error: 'GitHub returned an unexpected response. Try again.' }, 502);
     return json(upstream.ok ? data : { error: data.message || 'GitHub rejected the operation.' }, upstream.status);
 }
 
