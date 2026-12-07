@@ -466,6 +466,43 @@ $('discard-new').onclick = () => run(async () => {
     status('New level discarded.');
 });
 
+async function loadWorkspace() {
+    head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
+    order = await readJson('_list.json', head);
+    if (!Array.isArray(order) ||
+        order.some((path) => typeof path !== 'string' || !path || path.includes('/')) ||
+        new Set(order).size !== order.length) {
+        throw new Error('The ranking file is invalid.');
+    }
+    if (levelSearch) levelSearch.value = '';
+    if (recordSearch) recordSearch.value = '';
+    loadedOrder = [...order];
+    originals.clear();
+    drafts.clear();
+    pendingForms.clear();
+    deleted.clear();
+    names.clear();
+    await openLevel(order[0]);
+    setDirty(false);
+    connect.hidden = true;
+    workspace.hidden = false;
+    status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
+    if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin;
+    showEditorPanel(false);
+    playersRequest ??= fetchList({ includeDisabled: true })
+        .then((list) => {
+            const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
+            rememberPlayers(levels);
+            for (const data of levels) {
+                publishedNames.set(data.path, data.name);
+                if (data.disabled === true) publishedDisabled.add(data.path);
+            }
+            // A deployment can finish loading while a drag is in progress.
+            if (!dragged && !busy && token && order) renderRanking();
+        })
+        .catch(() => { playersRequest = undefined; });
+}
+
 connect.onsubmit = (event) => {
     event.preventDefault();
     run(async () => {
@@ -486,40 +523,7 @@ connect.onsubmit = (event) => {
                     throw new Error('Your GitHub account needs write access to OneMoreFunk-List.');
                 }
             }
-            head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
-            order = await readJson('_list.json', head);
-            if (!Array.isArray(order) ||
-                order.some((path) => typeof path !== 'string' || !path || path.includes('/')) ||
-                new Set(order).size !== order.length) {
-                throw new Error('The ranking file is invalid.');
-            }
-            if (levelSearch) levelSearch.value = '';
-            if (recordSearch) recordSearch.value = '';
-            loadedOrder = [...order];
-            originals.clear();
-            drafts.clear();
-            pendingForms.clear();
-            deleted.clear();
-            names.clear();
-            await openLevel(order[0]);
-            setDirty(false);
-            connect.hidden = true;
-            workspace.hidden = false;
-            status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
-            if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin;
-            showEditorPanel(false);
-            playersRequest ??= fetchList({ includeDisabled: true })
-                .then((list) => {
-                    const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
-                    rememberPlayers(levels);
-                    for (const data of levels) {
-                        publishedNames.set(data.path, data.name);
-                        if (data.disabled === true) publishedDisabled.add(data.path);
-                    }
-                    // A deployment can finish loading while a drag is in progress.
-                    if (!dragged && !busy && token && order) renderRanking();
-                })
-                .catch(() => { playersRequest = undefined; });
+            await loadWorkspace();
         } catch (error) {
             token = undefined;
             throw error;
@@ -767,7 +771,7 @@ $('submission-view')?.addEventListener('change', loadInbox);
 $('refresh-inbox')?.addEventListener('click', loadInbox);
 
 if ($('developer-credentials')) {
-    siteApi('status').then(({ enabled }) => {
+    siteApi('status').then(async ({ enabled }) => {
         if (!enabled || busy || token) return;
         useLogin = true;
         $('legacy-credentials').hidden = true;
@@ -776,5 +780,17 @@ if ($('developer-credentials')) {
         $('developer-credentials').disabled = false;
         $('disconnect').textContent = 'Sign out';
         connect.querySelector('button').textContent = 'Sign in';
+        await run(async () => {
+            const { signedIn } = await siteApi('session');
+            if (!signedIn) return;
+            status('Restoring your editor session…');
+            token = true;
+            try {
+                await loadWorkspace();
+            } catch (error) {
+                token = undefined;
+                throw error;
+            }
+        });
     }).catch(() => {});
 }
