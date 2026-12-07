@@ -33,21 +33,8 @@
         />
 
         <style>
-            :root {
-                --color-background: #f5f3fc;
-                --color-on-background: #221b36;
-                --color-background-hover: #ebe5fb;
-                --color-on-background-hover: #221b36;
-                --color-primary: #623bc4;
-                --color-on-primary: #fff;
-                --surface: #fff;
-                --line: #e0d8f1;
-                --muted: #625675;
-                --accent: #643bc4;
-                --shadow: 0 14px 38px #3821650c;
-            }
-
-            main.dark {
+            :root, main.dark {
+                color-scheme: dark;
                 --color-background: #120e1e;
                 --color-on-background: #f4edff;
                 --color-background-hover: #2a2140;
@@ -110,13 +97,6 @@
                 background: #35234d;
                 color: #fff;
             }
-            .nav .nav__actions .nav__icon {
-                width: 2.45rem;
-                height: 2.45rem;
-                border: 1px solid #5b4576;
-                border-radius: .65rem;
-            }
-            .nav .nav__actions .nav__icon img { height: 1.15rem; }
 
             main {
                 height: auto;
@@ -294,7 +274,7 @@
         <script type="module" src="/js/main.js"></script>
     </head>
     <body id="app">
-        <header :class="{ dark: store.dark }">
+        <header class="dark">
             <router-link class="logo" to="/">
                 <span class="brand-mark" aria-hidden="true">OF</span>
                 <span>The OneMoreFunk List</span>
@@ -310,17 +290,6 @@
                     <span class="type-label-lg">Roulette</span>
                 </router-link>
                 <div class="nav__actions">
-                    <button
-                        type="button"
-                        class="nav__icon"
-                        :aria-label="store.dark ? 'Switch to light mode' : 'Switch to dark mode'"
-                        @click.prevent="store.toggleDark()"
-                    >
-                        <img
-                            :src="store.dark ? '/assets/light.svg' : '/assets/dark.svg'"
-                            alt=""
-                        />
-                    </button>
                     <a
                         class="nav__cta type-label-lg"
                         href="https://docs.google.com/forms/d/e/1FAIpQLSfB6pP4yRGTxNCTHfqrMnVcpedT8zKxEw2hLPZN4E8F9Uc8YA/viewform?usp=dialog"
@@ -331,6 +300,6 @@
                 </div>
             </nav>
         </header>
-        <router-view :class="{ dark: store.dark }"></router-view>
+        <router-view class="dark"></router-view>
     </body>
 </html>
