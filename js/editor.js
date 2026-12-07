@@ -30,6 +30,8 @@ let playersRequest;
 let token, head, order, selected, level;
 let busy = false;
 let dirty = false;
+const levelSearch = $('level-search');
+const recordSearch = $('record-search');
 
 async function github(path, method = 'GET', body) {
     const response = await fetch('https://api.github.com' + path, {
@@ -53,6 +55,30 @@ async function github(path, method = 'GET', body) {
 
 function status(message) {
     $('status').textContent = message;
+}
+
+function warnUnsaved(event) {
+    event.preventDefault();
+    event.returnValue = true;
+}
+
+function setDirty(value) {
+    dirty = value;
+    const indicator = $('change-state');
+    if (indicator) indicator.textContent = value ? 'Unsaved changes' : 'All changes saved';
+    if (value) window.addEventListener('beforeunload', warnUnsaved);
+    else window.removeEventListener('beforeunload', warnUnsaved);
+}
+
+function filterRecords() {
+    const query = playerKey(recordSearch?.value ?? '');
+    let count = 0;
+    for (const row of records.children) {
+        row.hidden = !playerKey(row.querySelector('[name=user]').value).includes(query);
+        if (!row.hidden) count++;
+    }
+    const empty = $('record-results');
+    if (empty) empty.textContent = count ? '' : query ? 'No matching records.' : 'No player records yet.';
 }
 
 async function run(work, prepare) {
@@ -120,6 +146,7 @@ function bestRecords(records) {
 function renderRecords() {
     records.replaceChildren();
     bestRecords(level.records).forEach(addRecord);
+    filterRecords();
 }
 
 function addRecord(record) {
@@ -129,20 +156,28 @@ function addRecord(record) {
     const player = row.querySelector('[name=user]');
     player.value = record.user ?? '';
     player.readOnly = Boolean(row.original);
+    const caption = row.querySelector('legend');
+    const updateCaption = () => { caption.textContent = player.value.trim() || 'New player record'; };
+    updateCaption();
+    player.addEventListener('input', updateCaption);
     row.querySelector('[name=percent]').value = record.percent ?? '';
     row.querySelector('[name=link]').value = record.link ?? '';
     row.querySelector('[name=hz]').value = record.hz ?? '';
     row.querySelector('[name=mobile]').checked = Boolean(record.mobile);
     row.querySelector('button').onclick = () => {
         row.remove();
-        dirty = true;
+        filterRecords();
+        setDirty(true);
     };
     records.append(row);
 }
 
 function showLevel(path, data) {
+    const changedLevel = selected !== path;
     selected = path;
     level = data;
+    if (changedLevel && recordSearch) recordSearch.value = '';
+    if (changedLevel) records.scrollTop = 0;
     $('empty-levels').hidden = true;
     $('fields').hidden = false;
     $('disabled').checked = data.disabled === true;
@@ -229,7 +264,7 @@ function moveLevel(path, index, focusControl) {
     if (from < 0 || index < 0 || index >= order.length || index === from) return;
     order.splice(from, 1);
     order.splice(index, 0, path);
-    dirty = true;
+    setDirty(true);
     renderRanking();
     if (focusControl) {
         const row = ranking.children[index];
@@ -249,6 +284,8 @@ function renderRanking() {
     rank.value = selected ? order.indexOf(selected) + 1 : '';
     const scrollTop = ranking.scrollTop;
     let publicRank = 0;
+    let matches = 0;
+    const query = playerKey(levelSearch?.value ?? '');
     ranking.replaceChildren(...order.map((path, index) => {
         const row = document.createElement('li');
         const pick = document.createElement('button');
@@ -264,7 +301,9 @@ function renderRanking() {
             pick.textContent = (publicRank <= 75 ? '#' + publicRank : 'Legacy ' + publicRank) + ' ' + name;
         }
         if (path === selected) pick.setAttribute('aria-current', 'true');
-        pick.draggable = true;
+        row.hidden = Boolean(query) && ![name, path, pick.textContent].some((value) => value.toLowerCase().includes(query));
+        if (!row.hidden) matches++;
+        pick.draggable = !query;
         pick.onclick = () => {
             if (selected === path) return;
             run(async () => {
@@ -313,14 +352,35 @@ function renderRanking() {
             move.textContent = direction < 0 ? '↑' : '↓';
             move.dataset.move = label;
             move.setAttribute('aria-label', 'Move ' + name + ' ' + label);
-            move.disabled = !order[index + direction];
+            move.disabled = Boolean(query) || !order[index + direction];
             move.onclick = () => moveLevel(path, index + direction, label);
             row.append(move);
         }
         return row;
     }));
     ranking.scrollTop = scrollTop;
+    const empty = $('level-results');
+    if (empty) empty.textContent = query && !matches ? 'No matching levels.' : '';
+    const hint = $('ranking-help');
+    if (hint) hint.textContent = query ? 'Clear search to drag or use the move buttons.' : 'Drag to reorder, or use the arrow buttons.';
 }
+
+levelSearch?.addEventListener('input', () => {
+    ranking.scrollTop = 0;
+    renderRanking();
+});
+
+recordSearch?.addEventListener('input', () => {
+    records.scrollTop = 0;
+    filterRecords();
+});
+
+form.addEventListener('invalid', (event) => {
+    if (recordSearch && event.target.closest('.victor[hidden]')) {
+        recordSearch.value = '';
+        filterRecords();
+    }
+}, true);
 
 $('disabled').onchange = () => renderRanking();
 
@@ -334,7 +394,8 @@ $('new-level').onclick = () => run(async () => {
     names.set(path, 'New level');
     drafts.set(path, data);
     order.push(path);
-    dirty = true;
+    if (levelSearch) levelSearch.value = '';
+    setDirty(true);
     showLevel(path, data);
     status('New level added at the bottom. Move it to its intended rank before saving.');
 }, stageLevel);
@@ -346,7 +407,7 @@ async function removeSelected() {
     order.splice(index, 1);
     drafts.delete(path);
     names.delete(path);
-    dirty = true;
+    setDirty(true);
     renderRanking();
 }
 
@@ -382,13 +443,15 @@ connect.onsubmit = (event) => {
                 new Set(order).size !== order.length) {
                 throw new Error('The ranking file is invalid.');
             }
+            if (levelSearch) levelSearch.value = '';
+            if (recordSearch) recordSearch.value = '';
             loadedOrder = [...order];
             originals.clear();
             drafts.clear();
             deleted.clear();
             names.clear();
             await openLevel(order[0]);
-            dirty = false;
+            setDirty(false);
             connect.hidden = true;
             workspace.hidden = false;
             status('Connected to GitHub.');
@@ -401,7 +464,7 @@ connect.onsubmit = (event) => {
                         if (data.disabled === true) publishedDisabled.add(data.path);
                     }
                     // A deployment can finish loading while a drag is in progress.
-                    if (!dragged && !busy && token && !dirty) renderRanking();
+                    if (!dragged && !busy && token && order) renderRanking();
                 })
                 .catch(() => { playersRequest = undefined; });
         } catch (error) {
@@ -414,18 +477,20 @@ connect.onsubmit = (event) => {
 $('disconnect').onclick = () => {
     if (dirty && !confirm('Discard unsaved changes?')) return;
     token = undefined;
-    dirty = false;
+    setDirty(false);
     records.replaceChildren();
     workspace.hidden = true;
     connect.hidden = false;
     status('Disconnected.');
 };
 
-form.oninput = () => { dirty = true; };
+form.oninput = () => { setDirty(true); };
 $('add').onclick = () => {
+    if (recordSearch) recordSearch.value = '';
     addRecord();
+    filterRecords();
     records.lastElementChild.querySelector('[name=user]').focus();
-    dirty = true;
+    setDirty(true);
 };
 window.addEventListener('pagehide', (event) => {
     token = undefined;
@@ -505,7 +570,7 @@ form.onsubmit = (event) => {
             changes.push({ path: 'data/' + path + '.json', mode: '100644', type: 'blob', sha: null });
         }
         if (!changes.length) {
-            dirty = false;
+            setDirty(false);
             status('There are no changes to save.');
             return;
         }
@@ -536,7 +601,7 @@ form.onsubmit = (event) => {
         for (const path of deleted) originals.delete(path);
         deleted.clear();
         if (selected) showLevel(selected, originals.get(selected));
-        dirty = false;
+        setDirty(false);
         status('Saved to GitHub. The live list will update after the next deployment.');
     }, () => {
         if (!dirty) return;
