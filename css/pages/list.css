@@ -126,3 +126,53 @@
 .page-list .meta .editors li a:hover {
     text-decoration: underline;
 }
+
+.page-list .list-container.level-browser {
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+}
+
+.page-list .level-search {
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: 0.8rem;
+}
+
+.page-list .level-search label {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+
+.page-list .level-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 0.65rem;
+    background: var(--color-background);
+    font: inherit;
+    font-size: 1rem;
+}
+
+.page-list .level-search input::placeholder {
+    color: var(--muted);
+}
+
+.page-list .level-results {
+    max-height: clamp(16rem, 60vh, 38rem);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-color: var(--accent) var(--surface);
+}
+
+.page-list .level-results .no-results {
+    color: var(--muted);
+    padding-block: 0.4rem;
+}
+
+@media (max-width: 42rem) {
+    .page-list .level-results {
+        max-height: 12rem;
+    }
+}
