@@ -28,12 +28,26 @@ const playerNames = new Map();
 const playerKey = (name) => name.trim().toLowerCase();
 let playersRequest;
 let token, head, order, selected, level;
+let useLogin = false;
 let busy = false;
 let dirty = false;
 const levelSearch = $('level-search');
 const recordSearch = $('record-search');
 
+async function siteApi(path, method = 'GET', body) {
+    const response = await fetch('/api/' + path, {
+        method,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'The request failed.');
+    return data;
+}
+
 async function github(path, method = 'GET', body) {
+    if (useLogin) return siteApi('github?path=' + encodeURIComponent(path.slice(repo.length)), method, body);
     const response = await fetch('https://api.github.com' + path, {
         method,
         redirect: 'error',
@@ -428,13 +442,22 @@ $('discard-new').onclick = () => run(async () => {
 connect.onsubmit = (event) => {
     event.preventDefault();
     run(async () => {
-        token = $('token').value.trim();
-        $('token').value = '';
-        status('Checking GitHub access…');
+        status(useLogin ? 'Signing in…' : 'Checking GitHub access…');
         try {
-            const repository = await github(repo);
-            if (!repository.permissions?.push) {
-                throw new Error('Your GitHub account needs write access to OneMoreFunk-List.');
+            if (useLogin) {
+                const username = $('dev-username').value;
+                const password = $('dev-password').value;
+                $('dev-password').value = '';
+                await siteApi('login', 'POST', { username, password });
+                $('dev-username').value = '';
+                token = true;
+            } else {
+                token = $('token').value.trim();
+                $('token').value = '';
+                const repository = await github(repo);
+                if (!repository.permissions?.push) {
+                    throw new Error('Your GitHub account needs write access to OneMoreFunk-List.');
+                }
             }
             head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
             order = await readJson('_list.json', head);
@@ -454,7 +477,8 @@ connect.onsubmit = (event) => {
             setDirty(false);
             connect.hidden = true;
             workspace.hidden = false;
-            status('Connected to GitHub.');
+            status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
+            if (useLogin) loadInbox();
             playersRequest ??= fetchList({ includeDisabled: true })
                 .then((list) => {
                     const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
@@ -474,15 +498,16 @@ connect.onsubmit = (event) => {
     });
 };
 
-$('disconnect').onclick = () => {
+$('disconnect').onclick = () => run(async () => {
     if (dirty && !confirm('Discard unsaved changes?')) return;
+    if (useLogin) await siteApi('logout', 'POST');
     token = undefined;
     setDirty(false);
     records.replaceChildren();
     workspace.hidden = true;
     connect.hidden = false;
-    status('Disconnected.');
-};
+    status(useLogin ? 'Signed out.' : 'Disconnected.');
+});
 
 form.oninput = () => { setDirty(true); };
 $('add').onclick = () => {
@@ -609,3 +634,66 @@ form.onsubmit = (event) => {
         moveLevel(selected, rank.valueAsNumber - 1);
     });
 };
+
+async function loadInbox() {
+    const container = $('submission-inbox');
+    if (!container) return;
+    const results = $('submission-results');
+    container.hidden = false;
+    results.textContent = 'Loading submissions…';
+    try {
+        const { records: submissions } = await siteApi('records');
+        const cards = submissions.map((submission) => {
+            const card = document.createElement('article');
+            card.className = 'submission-card';
+            const heading = document.createElement('h3');
+            heading.textContent = submission.player + ' · ' + submission.level + ' · ' + submission.percent + '%';
+            const detail = document.createElement('p');
+            detail.textContent = [
+                new Date(submission.created).toLocaleString(),
+                submission.hz ? submission.hz + ' Hz' : '',
+                submission.mobile ? 'Mobile' : '',
+                submission.notes,
+            ].filter(Boolean).join(' · ');
+            const proof = document.createElement('a');
+            proof.href = submission.proof;
+            proof.target = '_blank';
+            proof.rel = 'noopener noreferrer';
+            proof.textContent = 'Open proof video';
+            const review = document.createElement('button');
+            review.type = 'button';
+            review.textContent = 'Mark reviewed';
+            review.onclick = async () => {
+                review.disabled = true;
+                try {
+                    await siteApi('records', 'PATCH', { id: submission.id });
+                    await loadInbox();
+                } catch (error) {
+                    review.disabled = false;
+                    status(error.message);
+                }
+            };
+            card.append(heading, detail, proof, review);
+            return card;
+        });
+        results.replaceChildren(...cards);
+        if (!cards.length) results.textContent = 'No records awaiting review.';
+    } catch (error) {
+        results.textContent = error.message;
+    }
+}
+
+$('refresh-inbox')?.addEventListener('click', loadInbox);
+
+if ($('developer-credentials')) {
+    siteApi('status').then(({ enabled }) => {
+        if (!enabled || busy || token) return;
+        useLogin = true;
+        $('legacy-credentials').hidden = true;
+        $('token').disabled = true;
+        $('developer-credentials').hidden = false;
+        $('developer-credentials').disabled = false;
+        $('disconnect').textContent = 'Sign out';
+        connect.querySelector('button').textContent = 'Sign in';
+    }).catch(() => {});
+}
