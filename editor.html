@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/pages/editor.css?v=editor-workspace">
-    <script type="module" src="js/editor.js?v=editor-workspace"></script>
+    <link rel="stylesheet" href="css/pages/editor.css?v=editor-login">
+    <script type="module" src="js/editor.js?v=editor-login"></script>
 </head>
 <body>
     <header>
@@ -19,8 +19,14 @@
     <main>
         <h1>Developer editor</h1>
         <form id="connect">
-            <p>Use a GitHub fine-grained personal access token for the OneMoreFunk-List repository with Contents write permission. The token is kept in memory until you disconnect or leave this page.</p>
-            <label>GitHub token <input id="token" type="password" autocomplete="off" required></label>
+            <fieldset id="legacy-credentials">
+                <p>Use a GitHub fine-grained token with Contents write permission until developer login is configured.</p>
+                <label>GitHub token <input id="token" type="password" autocomplete="off" required></label>
+            </fieldset>
+            <fieldset id="developer-credentials" hidden disabled>
+                <label>Username <input id="dev-username" type="password" autocomplete="off" maxlength="128" required></label>
+                <label>Password <input id="dev-password" type="password" autocomplete="current-password" maxlength="256" required></label>
+            </fieldset>
             <button class="primary">Connect to GitHub</button>
         </form>
         <p id="status" role="status"></p>
@@ -32,6 +38,11 @@
                     <button id="save" class="primary" type="submit" form="edit">Save changes to GitHub</button>
                 </div>
             </div>
+            <details id="submission-inbox" hidden>
+                <summary>Incoming record submissions</summary>
+                <button id="refresh-inbox" type="button">Refresh submissions</button>
+                <div id="submission-results" aria-live="polite"></div>
+            </details>
             <div class="editor-layout">
                 <aside>
                     <div class="toolbar">
