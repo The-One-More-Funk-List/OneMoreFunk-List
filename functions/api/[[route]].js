@@ -54,7 +54,7 @@ async function readJson(request, limit) {
     return JSON.parse(text + decoder.decode());
 }
 
-async function admit(env, request, purpose, windowSeconds, limit) {
+async function countAttempt(env, request, purpose, windowSeconds) {
     const now = Math.floor(Date.now() / 1000);
     const bucket = Math.floor(now / windowSeconds);
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -63,7 +63,7 @@ async function admit(env, request, purpose, windowSeconds, limit) {
         'INSERT INTO limits (key, bucket, expires, count) VALUES (?, ?, ?, 1) ' +
         'ON CONFLICT(key, bucket) DO UPDATE SET count = count + 1 RETURNING count'
     ).bind(key, bucket, (bucket + 1) * windowSeconds).first();
-    return row.count <= limit;
+    return { count: row.count, key, bucket, retryAfter: (bucket + 1) * windowSeconds - now };
 }
 
 async function session(request, env) {
@@ -77,7 +77,14 @@ async function session(request, env) {
 }
 
 async function login(request, env) {
-    if (!await admit(env, request, 'login', 900, 8)) return json({ error: 'Too many attempts. Try again in 15 minutes.' }, 429);
+    if (await session(request, env)) return json({ ok: true });
+    const attempt = await countAttempt(env, request, 'login', 900);
+    if (attempt.count > 8) {
+        const minutes = Math.ceil(attempt.retryAfter / 60);
+        const wait = minutes === 1 ? '1 minute' : minutes + ' minutes';
+        return json({ error: 'Too many attempts. Try again in ' + wait + '.' }, 429,
+            { 'Retry-After': String(attempt.retryAfter) });
+    }
     const body = await readJson(request, 2048);
     if (typeof body?.username !== 'string' || typeof body?.password !== 'string' ||
         body.username.length > 128 || body.password.length > 256) {
@@ -93,6 +100,7 @@ async function login(request, env) {
     await env.RECORDS_DB.batch([
         env.RECORDS_DB.prepare('DELETE FROM sessions WHERE expires <= ?').bind(now),
         env.RECORDS_DB.prepare('DELETE FROM limits WHERE expires <= ?').bind(now),
+        env.RECORDS_DB.prepare('DELETE FROM limits WHERE key = ? AND bucket = ?').bind(attempt.key, attempt.bucket),
         env.RECORDS_DB.prepare('INSERT INTO sessions (id, expires) VALUES (?, ?)')
             .bind(await digest(env.DEV_PASSWORD + '\u0000' + value), now + sessionSeconds)
     ]);
@@ -107,7 +115,8 @@ function requiredText(value, label, limit) {
 }
 
 async function submit(request, env) {
-    if (!await admit(env, request, 'submission', 3600, 12)) return json({ error: 'Submission limit reached. Try again later.' }, 429);
+    const attempt = await countAttempt(env, request, 'submission', 3600);
+    if (attempt.count > 12) return json({ error: 'Submission limit reached. Try again later.' }, 429);
     const body = await readJson(request, 8192);
     const player = requiredText(body?.player, 'player name', 80);
     const level = requiredText(body.level, 'level name', 120);
