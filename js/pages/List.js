@@ -21,20 +21,27 @@ export default {
             <Spinner></Spinner>
         </main>
         <main v-else class="page-list">
-            <div class="list-container">
-                <table class="list" v-if="list">
-                    <tr v-for="([level, err], i) in list">
-                        <td class="rank">
-                            <p v-if="i + 1 <= 75" class="type-label-lg">#{{ i + 1 }}</p>
-                            <p v-else class="type-label-lg">Legacy</p>
-                        </td>
-                        <td class="level" :class="{ 'active': selected == i, 'error': !level }">
-                            <button @click="selected = i; toggledShowcase = false">
-                                <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
-                            </button>
-                        </td>
-                    </tr>
-                </table>
+            <div class="list-container level-browser">
+                <div class="level-search" v-if="list?.length" role="search">
+                    <label for="level-search">Search levels</label>
+                    <input id="level-search" type="search" v-model="searchQuery" placeholder="Enter a level name" autocomplete="off">
+                </div>
+                <div class="level-results" ref="levelResults">
+                    <p v-if="searchQuery.trim() && !visibleLevels.length" class="no-results" role="status">No matching levels.</p>
+                    <table class="list" v-if="visibleLevels.length">
+                        <tr v-for="{ level, err, i } in visibleLevels" :key="i">
+                            <td class="rank">
+                                <p v-if="i + 1 <= 75" class="type-label-lg">#{{ i + 1 }}</p>
+                                <p v-else class="type-label-lg">Legacy</p>
+                            </td>
+                            <td class="level" :class="{ 'active': selected == i, 'error': !level }">
+                                <button @click="selected = i; toggledShowcase = false">
+                                    <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
             </div>
             <div class="level-container">
                 <div class="level" v-if="level">
@@ -128,12 +135,19 @@ export default {
         editors: [],
         loading: true,
         selected: 0,
+        searchQuery: "",
         toggledShowcase: false,
         errors: [],
         roleIconMap,
         store
     }),
     computed: {
+        visibleLevels() {
+            const query = this.searchQuery.trim().toLowerCase();
+            return (this.list ?? [])
+                .map(([level, err], i) => ({ level, err, i }))
+                .filter(({ level }) => !query || level?.name?.toLowerCase().includes(query));
+        },
         level() {
             return this.list?.[this.selected]?.[0];
         },
@@ -147,6 +161,11 @@ export default {
                     ? this.level.showcase
                     : this.level.verification
             );
+        },
+    },
+    watch: {
+        searchQuery() {
+            if (this.$refs.levelResults) this.$refs.levelResults.scrollTop = 0;
         },
     },
     async mounted() {
