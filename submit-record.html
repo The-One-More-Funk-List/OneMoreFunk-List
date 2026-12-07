@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; form-action 'none'; base-uri 'none'">
+    <title>Submit a record · The OneMoreFunk List</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="/css/pages/editor.css">
+    <script type="module" src="/js/submit-record.js"></script>
+</head>
+<body>
+    <header><a href="/"><span class="brand-mark" aria-hidden="true">OF</span>The OneMoreFunk List</a></header>
+    <main>
+        <h1>Submit a record</h1>
+        <form id="connect">
+            <p>Send your run to the list editors for review.</p>
+            <label>Player name <input name="player" maxlength="80" required></label>
+            <label>Level name <input name="level" list="submission-levels" maxlength="120" required></label>
+            <datalist id="submission-levels"></datalist>
+            <label>Completion (%) <input name="percent" type="number" min="1" max="100" required></label>
+            <label>Proof video URL <input name="proof" type="url" placeholder="https://" maxlength="600" required></label>
+            <label>Refresh rate (Hz, optional) <input name="hz" type="number" min="1" max="10000"></label>
+            <label><input name="mobile" type="checkbox"> Played on mobile</label>
+            <label>Notes (optional) <textarea name="notes" maxlength="1000" rows="3"></textarea></label>
+            <button class="primary" type="submit">Submit record</button>
+            <p id="status" role="status"></p>
+        </form>
+    </main>
+</body>
+</html>
