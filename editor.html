@@ -3,25 +3,34 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
-    <link rel="stylesheet" href="css/pages/editor.css?v=level-visibility">
-    <script type="module" src="js/editor.js?v=level-visibility"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/pages/editor.css?v=editor-workspace">
+    <script type="module" src="js/editor.js?v=editor-workspace"></script>
 </head>
 <body>
+    <header>
+        <a href="./">
+            <span class="brand-mark" aria-hidden="true">OF</span>
+            The OneMoreFunk List
+        </a>
+    </header>
     <main>
-        <a href="./">Back to One More Funk List</a>
         <h1>Developer editor</h1>
         <form id="connect">
             <p>Use a GitHub fine-grained personal access token for the OneMoreFunk-List repository with Contents write permission. The token is kept in memory until you disconnect or leave this page.</p>
             <label>GitHub token <input id="token" type="password" autocomplete="off" required></label>
-            <button>Connect to GitHub</button>
+            <button class="primary">Connect to GitHub</button>
         </form>
         <p id="status" role="status"></p>
         <section id="workspace" hidden>
-            <div class="toolbar">
-                <button id="disconnect" type="button">Disconnect</button>
-                <button id="save" type="submit" form="edit">Save all changes to GitHub</button>
+            <div class="toolbar workspace-toolbar">
+                <p id="change-state" role="status">All changes saved</p>
+                <div class="actions">
+                    <button id="disconnect" type="button">Disconnect</button>
+                    <button id="save" class="primary" type="submit" form="edit">Save changes to GitHub</button>
+                </div>
             </div>
             <div class="editor-layout">
                 <aside>
@@ -29,7 +38,9 @@
                         <h2>Level rankings</h2>
                         <button id="new-level" type="button">Add level</button>
                     </div>
-                    <p>Drag levels to reorder them, or use the move buttons.</p>
+                    <label>Search levels <input id="level-search" type="search" placeholder="Level name or rank" autocomplete="off"></label>
+                    <p id="ranking-help">Drag to reorder, or use the arrow buttons.</p>
+                    <p id="level-results" role="status"></p>
                     <ol id="level-order" aria-label="Level rankings"></ol>
                 </aside>
                 <form id="edit">
@@ -38,7 +49,7 @@
                         <h2 id="level-heading">Level details</h2>
                         <div class="toolbar">
                             <label><input id="disabled" type="checkbox"> Hide this level from the public list</label>
-                            <button id="delete-level" type="button">Delete level</button>
+                            <button id="delete-level" type="button" class="danger">Delete level</button>
                         </div>
                         <button id="discard-new" type="button" hidden>Discard new level</button>
                         <label>List position (including hidden levels) <input id="rank" type="number" min="1" step="1" required></label>
@@ -54,10 +65,15 @@
                             <label>Copy password <input id="password"></label>
                             <label>Handcam requirement <input id="handcam"></label>
                         </div>
-                        <h2>Player records</h2>
-                        <p>Set each player’s best percentage for this level. A 100% record counts as a victor.</p>
-                        <div id="records"></div>
-                        <button id="add" type="button">Add player record</button>
+                        <section class="record-section" aria-labelledby="records-title">
+                            <div class="toolbar">
+                                <h2 id="records-title">Player records</h2>
+                                <button id="add" type="button">Add player record</button>
+                            </div>
+                            <label>Search records <input id="record-search" type="search" placeholder="Player name" autocomplete="off"></label>
+                            <p id="record-results" role="status"></p>
+                            <div id="records" role="region" aria-label="Player records" tabindex="0"></div>
+                        </section>
                     </fieldset>
                 </form>
             </div>
@@ -72,7 +88,7 @@
             <label>Proof URL <input name="link" type="url"></label>
             <label>Refresh rate (Hz) <input name="hz" type="number" min="1" step="1"></label>
             <label><input name="mobile" type="checkbox"> Mobile</label>
-            <button type="button">Remove record</button>
+            <button type="button" class="danger">Remove record</button>
         </fieldset>
     </template>
 </body>
