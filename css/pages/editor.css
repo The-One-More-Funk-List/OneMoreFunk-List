@@ -125,3 +125,49 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (max-width: 34rem) {
     .level-fields, .victor { grid-template-columns: minmax(0, 1fr); }
 }
+
+.editor-navigation { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+.editor-navigation button { background: #221932; }
+.editor-navigation button[aria-pressed="true"] {
+    background: #d8bdff;
+    border-color: #d8bdff;
+    color: #271445;
+    font-weight: 700;
+}
+#submission-inbox {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1.1rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
+}
+.inbox-controls, .submission-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; }
+.inbox-controls label { display: flex; align-items: center; }
+.inbox-controls select {
+    font: inherit;
+    color: inherit;
+    background: var(--input);
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    padding: .55rem;
+}
+#submission-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: .8rem;
+    margin-top: 1rem;
+}
+.submission-card {
+    display: grid;
+    align-content: start;
+    gap: .6rem;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--accent);
+    border-radius: .9rem;
+    background: var(--input);
+    padding: 1rem;
+    overflow-wrap: anywhere;
+}
+.submission-card h3 { margin: 0; font-size: 1.15rem; }
+.submission-card h3 + p { color: var(--accent); font-weight: 700; }
+.submission-notes { white-space: pre-wrap; }
+.submission-actions { margin-top: .35rem; }
