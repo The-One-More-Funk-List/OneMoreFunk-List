@@ -37,5 +37,15 @@
             "Deathmoon",
             "Decode"
         ]
+    },
+    {
+        "id": "fb90ffe8-e3aa-42b6-ae70-4108a0455831",
+        "name": "Robtop Trilogy",
+        "bonus": 75,
+        "levels": [
+            "Clubstep",
+            "toe2",
+            "Deadlocked"
+        ]
     }
 ]
