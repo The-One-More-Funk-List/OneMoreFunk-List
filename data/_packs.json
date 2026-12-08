@@ -1,11 +1,26 @@
 [
     {
         "id": "39c2c193-e025-4362-bc7b-cd03e8090052",
-        "name": "TEST",
-        "bonus": 10,
+        "name": "Circles Pack 1",
+        "bonus": 100,
         "levels": [
-            "Allegiance",
-            "Cataclysm"
+            "NineCircles",
+            "Problematic",
+            "RetroCircles",
+            "Spacecircles",
+            "infinitecircles"
+        ]
+    },
+    {
+        "id": "bb2e1502-5c3c-442f-a846-d1431be151a6",
+        "name": "Circles Pack 2",
+        "bonus": 250,
+        "levels": [
+            "poltergeist",
+            "Jawbreaker",
+            "Ninecirclesxii",
+            "Paracosmcircles",
+            "Trumpcircles"
         ]
     }
 ]
