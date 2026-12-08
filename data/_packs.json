@@ -2,7 +2,7 @@
     {
         "id": "39c2c193-e025-4362-bc7b-cd03e8090052",
         "name": "Circles Pack 1",
-        "bonus": 100,
+        "bonus": 125,
         "levels": [
             "NineCircles",
             "Problematic",
@@ -46,6 +46,17 @@
             "Clubstep",
             "toe2",
             "Deadlocked"
+        ]
+    },
+    {
+        "id": "20650393-e793-4598-baa0-c4716356b6f5",
+        "name": "Hard Demon Pack",
+        "bonus": 200,
+        "levels": [
+            "Crazy",
+            "FutureFunk",
+            "NineCircles",
+            "Jawbreaker"
         ]
     }
 ]
