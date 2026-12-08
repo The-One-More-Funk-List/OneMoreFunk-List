@@ -23,6 +23,7 @@ let formChanged = false;
 const deleted = new Set();
 const publishedDisabled = new Set();
 let loadedOrder, dragged;
+let packs = [], savedPacks = '', selectedPack, packsReady = false;
 let dropTarget;
 const rank = $('rank');
 const records = $('records');
@@ -113,6 +114,7 @@ async function run(work, prepare) {
     $('new-level').disabled = true;
     $('save').disabled = true;
     ranking.inert = true;
+    if ($('pack-workspace')) $('pack-workspace').inert = true;
     try {
         await work();
     } catch (error) {
@@ -125,6 +127,7 @@ async function run(work, prepare) {
         $('new-level').disabled = false;
         $('save').disabled = false;
         ranking.inert = false;
+        if ($('pack-workspace')) $('pack-workspace').inert = false;
     }
 }
 
@@ -477,6 +480,20 @@ async function loadWorkspace() {
     if (levelSearch) levelSearch.value = '';
     if (recordSearch) recordSearch.value = '';
     loadedOrder = [...order];
+    packsReady = false;
+    packs = [];
+    selectedPack = undefined;
+    if ($('packs-tab')) {
+        try {
+            packs = await readJson('_packs.json', head);
+            if (!Array.isArray(packs)) throw new Error('Invalid packs.');
+            savedPacks = JSON.stringify(packs);
+            selectedPack = packs[0];
+            packsReady = true;
+        } catch {
+            // Keep level editing available if the pack catalog cannot be read.
+        }
+    }
     originals.clear();
     drafts.clear();
     pendingForms.clear();
@@ -487,7 +504,8 @@ async function loadWorkspace() {
     connect.hidden = true;
     workspace.hidden = false;
     status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
-    if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin;
+    if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin && !$('packs-tab');
+    if ($('submissions-tab')) $('submissions-tab').hidden = !useLogin;
     showEditorPanel(false);
     playersRequest ??= fetchList({ includeDisabled: true })
         .then((list) => {
@@ -626,6 +644,7 @@ form.onsubmit = (event) => {
             });
         }
         if (JSON.stringify(order) !== JSON.stringify(loadedOrder)) write('_list', order);
+        if (packsReady && JSON.stringify(packs) !== savedPacks) write('_packs', packs);
         for (const [path, data] of drafts) {
             if (JSON.stringify(data) !== JSON.stringify(originals.get(path))) write(path, data);
         }
@@ -649,7 +668,7 @@ form.onsubmit = (event) => {
             tree: changes,
         });
         const commit = await github(repo + '/git/commits', 'POST', {
-            message: 'Update demon list rankings and level details',
+            message: 'Update list levels and packs',
             tree: tree.sha,
             parents: [head],
         });
@@ -659,6 +678,7 @@ form.onsubmit = (event) => {
         });
         head = commit.sha;
         loadedOrder = [...order];
+        if (packsReady) savedPacks = JSON.stringify(packs);
         for (const [path, data] of drafts) originals.set(path, data);
         drafts.clear();
         for (const path of deleted) originals.delete(path);
@@ -671,6 +691,7 @@ form.onsubmit = (event) => {
         if (rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
         rememberForm();
         const current = selected;
+        if (pendingForms.size && $('level-workspace').hidden) showEditorPanel(false);
         for (const path of [...pendingForms.keys()]) {
             showLevel(path, drafts.get(path) ?? originals.get(path));
             stageLevel();
@@ -678,18 +699,126 @@ form.onsubmit = (event) => {
             formChanged = false;
         }
         if (current) showLevel(current, drafts.get(current) ?? originals.get(current));
+        validatePacks();
     });
 };
+
+function packLevelName(path) {
+    return names.get(path) ?? publishedNames.get(path) ?? path;
+}
+
+function renderPackLevels() {
+    const host = $('pack-level-options');
+    if (!host || !selectedPack) return;
+    const query = $('pack-search').value.trim().toLowerCase();
+    const paths = [...new Set([...order, ...selectedPack.levels])];
+    const options = paths.filter((path) => packLevelName(path).toLowerCase().includes(query))
+        .map((path) => {
+            const label = document.createElement('label');
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = selectedPack.levels.includes(path);
+            const pack = selectedPack;
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) pack.levels.push(path);
+                else pack.levels = pack.levels.filter((member) => member !== path);
+                $('pack-count').textContent = pack.levels.length + ' levels selected';
+                setDirty(true);
+            });
+            label.append(checkbox, packLevelName(path) + (order.includes(path) ? '' : ' (removed from list)'));
+            return label;
+        });
+    host.replaceChildren(...options);
+    if (!options.length) host.textContent = 'No matching levels.';
+}
+
+function renderPacks() {
+    const list = $('pack-list');
+    if (!list) return;
+    $('new-pack').disabled = !packsReady;
+    $('pack-form').hidden = !packsReady || !selectedPack;
+    const buttons = packs.map((pack) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = pack.name || 'Untitled pack';
+        button.setAttribute('aria-pressed', String(pack === selectedPack));
+        button.onclick = () => {
+            selectedPack = pack;
+            $('pack-search').value = '';
+            renderPacks();
+        };
+        return button;
+    });
+    list.replaceChildren(...buttons);
+    if (!buttons.length) list.textContent = packsReady ? 'No packs yet.' : 'Could not load packs. Reconnect to try again.';
+    if (!selectedPack) return;
+    $('pack-name').value = selectedPack.name;
+    $('pack-bonus').value = selectedPack.bonus;
+    $('pack-count').textContent = selectedPack.levels.length + ' levels selected';
+    renderPackLevels();
+}
+
+function validatePacks() {
+    if (!packsReady) return;
+    const paths = new Set(order);
+    for (const pack of packs) {
+        let message = '';
+        if (!pack.name.trim()) message = 'Enter a name for the pack.';
+        else if (!Number.isSafeInteger(pack.bonus) || pack.bonus < 0 || pack.bonus > 1000000) {
+            message = 'Enter a whole pack bonus between 0 and 1,000,000.';
+        } else if (new Set(pack.levels).size < 2 || pack.levels.some((path) => !paths.has(path))) {
+            message = 'Choose at least two listed levels for ' + pack.name + ' and remove any deleted levels.';
+        }
+        if (!message) continue;
+        selectedPack = pack;
+        showEditorPanel('packs');
+        throw new Error(message);
+    }
+}
+
+$('new-pack')?.addEventListener('click', () => {
+    selectedPack = { id: crypto.randomUUID(), name: '', bonus: 0, levels: [] };
+    packs.push(selectedPack);
+    $('pack-search').value = '';
+    renderPacks();
+    $('pack-name').focus();
+    setDirty(true);
+});
+$('pack-name')?.addEventListener('input', (event) => {
+    selectedPack.name = event.target.value.trim();
+    const active = $('pack-list').querySelector('[aria-pressed=true]');
+    if (active) active.textContent = selectedPack.name || 'Untitled pack';
+    setDirty(true);
+});
+$('pack-bonus')?.addEventListener('input', (event) => {
+    selectedPack.bonus = event.target.value === '' ? null : event.target.valueAsNumber;
+    setDirty(true);
+});
+$('pack-search')?.addEventListener('input', renderPackLevels);
+$('delete-pack')?.addEventListener('click', () => {
+    if (!confirm('Remove this pack and its bonus when you save?')) return;
+    packs = packs.filter((pack) => pack !== selectedPack);
+    selectedPack = packs[0];
+    $('pack-search').value = '';
+    renderPacks();
+    setDirty(true);
+});
+$('packs-tab')?.addEventListener('click', () => showEditorPanel('packs'));
 
 function showEditorPanel(showInbox) {
     const navigation = $('editor-navigation');
     if (!navigation) return;
-    $('level-workspace').hidden = showInbox;
-    $('submission-inbox').hidden = !showInbox;
-    $('levels-tab').setAttribute('aria-pressed', String(!showInbox));
-    $('submissions-tab').setAttribute('aria-pressed', String(showInbox));
-    $('save').hidden = showInbox;
-    if (showInbox) loadInbox();
+    const packsOpen = showInbox === 'packs';
+    const inboxOpen = showInbox === true;
+    $('level-workspace').hidden = inboxOpen || packsOpen;
+    $('submission-inbox').hidden = !inboxOpen;
+    if ($('pack-workspace')) $('pack-workspace').hidden = !packsOpen;
+    $('levels-tab').setAttribute('aria-pressed', String(!inboxOpen && !packsOpen));
+    $('submissions-tab').setAttribute('aria-pressed', String(inboxOpen));
+    $('packs-tab')?.setAttribute('aria-pressed', String(packsOpen));
+    $('save').hidden = inboxOpen;
+    if (packsOpen) renderPacks();
+    if (inboxOpen) loadInbox();
 }
 
 let inboxRequest = 0;
