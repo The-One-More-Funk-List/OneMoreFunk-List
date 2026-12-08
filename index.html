@@ -268,6 +268,45 @@
                 header .nav { flex-wrap: wrap; }
                 .nav .nav__actions { flex: 1 0 100%; justify-content: flex-start; }
             }
+            .packs-panel {
+                width: min(100%, 68rem);
+                margin-inline: auto;
+                padding: clamp(1rem, 3vw, 2rem);
+                border: 1px solid var(--line);
+                border-radius: 1.1rem;
+                background: var(--surface);
+            }
+            .packs-panel h1 { margin-bottom: 1rem; }
+            .pack-catalog { display: grid; gap: .75rem; }
+            .pack-disclosure {
+                min-width: 0;
+                border: 1px solid var(--line);
+                border-radius: .75rem;
+                background: var(--color-background);
+                padding: .8rem;
+            }
+            .pack-disclosure summary {
+                color: var(--accent);
+                font-weight: 700;
+                cursor: pointer;
+                overflow-wrap: anywhere;
+            }
+            .pack-disclosure[open] > summary { margin-bottom: .6rem; }
+            .pack-disclosure progress { width: min(100%, 20rem); accent-color: var(--accent); }
+            .pack-items { margin-top: .65rem; }
+            .pack-levels { margin-top: .5rem; }
+            .pack-levels li {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: .3rem .75rem;
+                padding-block: .5rem;
+                border-top: 1px solid var(--line);
+                font-size: .875rem;
+                overflow-wrap: anywhere;
+            }
+            .pack-levels li span { color: var(--muted); }
+            .pack-levels li .pack-complete { color: var(--accent); }
         </style>
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
@@ -282,6 +321,9 @@
             <nav class="nav" aria-label="Main navigation">
                 <router-link class="nav__tab" to="/">
                     <span class="type-label-lg">List</span>
+                </router-link>
+                <router-link class="nav__tab" to="/packs">
+                    <span class="type-label-lg">Packs</span>
                 </router-link>
                 <router-link class="nav__tab" to="/leaderboard">
                     <span class="type-label-lg">Leaderboard</span>
