@@ -91,6 +91,20 @@ export default {
                         </div>
                     </div>
                 </div>
+                <section v-if="entry" class="player-container" style="grid-row: 3; grid-column: 1 / -1;" aria-labelledby="packs-heading">
+                    <div class="player">
+                        <h2 id="packs-heading">Pack progress</h2>
+                        <p>{{ entry.packsFinished ?? 0 }} of {{ entry.packProgress?.length ?? 0 }} packs finished · {{ localize(entry.packBonus ?? 0) }} bonus points earned</p>
+                        <p v-if="!entry.packProgress?.length">No packs available yet.</p>
+                        <ul v-else class="player-records" :key="selected" aria-label="Pack progress by pack" tabindex="0">
+                            <li v-for="pack in entry.packProgress" :key="pack.id">
+                                <strong>{{ pack.name }}</strong>
+                                <p>{{ pack.done }} / {{ pack.total }} levels · {{ pack.done === pack.total ? 'Completed · +' : 'Bonus: ' }}{{ localize(pack.bonus) }} points</p>
+                                <progress :value="pack.done" :max="pack.total" :aria-label="pack.name + ' progress'"></progress>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
             </div>
         </main>
     `,
