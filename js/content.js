@@ -47,7 +47,7 @@ export async function fetchEditors() {
     }
 }
 
-async function fetchPacks() {
+export async function fetchPacks() {
     const response = await fetch(dir + '/_packs.json');
     if (response.status === 404) return [];
     if (!response.ok) throw new Error('Could not load level packs.');
@@ -56,20 +56,21 @@ async function fetchPacks() {
     return packs;
 }
 
-export function getPackProgress(packs, levelPaths, finished) {
+export function getPackProgress(packs, levelNames, finished = new Set()) {
     return packs.flatMap((pack) => {
         if (!Array.isArray(pack?.levels) || !Number.isSafeInteger(pack.bonus) || pack.bonus < 0) return [];
         const paths = [...new Set(pack.levels)];
-        if (paths.length < 2 || paths.some((path) => !levelPaths.has(path))) return [];
-        const done = paths.filter((path) => finished.has(path)).length;
-        return [{ id: pack.id, name: pack.name, done, total: paths.length, bonus: pack.bonus }];
+        if (paths.length < 2 || paths.some((path) => !levelNames.has(path))) return [];
+        const levels = paths.map((path) => ({ path, name: levelNames.get(path), completed: finished.has(path) }));
+        const done = levels.filter((level) => level.completed).length;
+        return [{ id: pack.id, name: pack.name, done, total: levels.length, bonus: pack.bonus, levels }];
     });
 }
 
 export async function fetchLeaderboard() {
     const [list, catalog] = await Promise.all([fetchList(), fetchPacks().catch(() => null)]);
     const packs = catalog ?? [];
-    const levelPaths = new Set((list ?? []).flatMap(([level]) => level ? [level.path] : []));
+    const levelNames = new Map((list ?? []).flatMap(([level]) => level ? [[level.path, level.name]] : []));
 
     const scoreMap = Object.create(null);
     const errs = [];
@@ -139,7 +140,7 @@ export async function fetchLeaderboard() {
             .reduce((prev, cur) => prev + cur.score, 0);
 
         const finished = new Set([...verified, ...completed].map((record) => record.path));
-        const packProgress = getPackProgress(packs, levelPaths, finished);
+        const packProgress = getPackProgress(packs, levelNames, finished);
         const finishedPacks = packProgress.filter((pack) => pack.done === pack.total);
         const packBonus = finishedPacks.reduce((sum, pack) => sum + pack.bonus, 0);
         return {
