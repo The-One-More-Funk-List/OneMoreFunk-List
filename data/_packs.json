@@ -1,1 +1,11 @@
-[]
+[
+    {
+        "id": "39c2c193-e025-4362-bc7b-cd03e8090052",
+        "name": "TEST",
+        "bonus": 10,
+        "levels": [
+            "Allegiance",
+            "Cataclysm"
+        ]
+    }
+]
