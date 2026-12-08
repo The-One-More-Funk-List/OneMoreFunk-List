@@ -22,5 +22,20 @@
             "Paracosmcircles",
             "Trumpcircles"
         ]
+    },
+    {
+        "id": "dd1dde9b-b68f-4b29-973f-8d3dc2c03374",
+        "name": "Easy Demon Pack",
+        "bonus": 100,
+        "levels": [
+            "TheNightmare",
+            "PlatinumAdventure",
+            "WhatIsIt",
+            "Ispy",
+            "Xstepv2",
+            "Shiver",
+            "Deathmoon",
+            "Decode"
+        ]
     }
 ]
