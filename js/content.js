@@ -47,12 +47,35 @@ export async function fetchEditors() {
     }
 }
 
+async function fetchPacks() {
+    const response = await fetch(dir + '/_packs.json');
+    if (response.status === 404) return [];
+    if (!response.ok) throw new Error('Could not load level packs.');
+    const packs = await response.json();
+    if (!Array.isArray(packs)) throw new Error('Invalid level packs.');
+    return packs;
+}
+
+export function getPackProgress(packs, levelPaths, finished) {
+    return packs.flatMap((pack) => {
+        if (!Array.isArray(pack?.levels) || !Number.isSafeInteger(pack.bonus) || pack.bonus < 0) return [];
+        const paths = [...new Set(pack.levels)];
+        if (paths.length < 2 || paths.some((path) => !levelPaths.has(path))) return [];
+        const done = paths.filter((path) => finished.has(path)).length;
+        return [{ id: pack.id, name: pack.name, done, total: paths.length, bonus: pack.bonus }];
+    });
+}
+
 export async function fetchLeaderboard() {
-    const list = await fetchList();
+    const [list, catalog] = await Promise.all([fetchList(), fetchPacks().catch(() => null)]);
+    const packs = catalog ?? [];
+    const levelPaths = new Set((list ?? []).flatMap(([level]) => level ? [level.path] : []));
 
     const scoreMap = Object.create(null);
     const errs = [];
-    list.forEach(([level, err], rank) => {
+    if (!list) errs.push('level list');
+    if (!catalog) errs.push('level packs');
+    (list ?? []).forEach(([level, err], rank) => {
         if (err) {
             errs.push(err);
             return;
@@ -71,6 +94,7 @@ export async function fetchLeaderboard() {
         verified.push({
             rank: rank + 1,
             level: level.name,
+            path: level.path,
             score: score(rank + 1, 100, level.percentToQualify),
             link: level.verification,
         });
@@ -90,6 +114,7 @@ export async function fetchLeaderboard() {
                 completed.push({
                     rank: rank + 1,
                     level: level.name,
+                    path: level.path,
                     score: score(rank + 1, 100, level.percentToQualify),
                     link: record.link,
                 });
@@ -113,9 +138,16 @@ export async function fetchLeaderboard() {
             .flat()
             .reduce((prev, cur) => prev + cur.score, 0);
 
+        const finished = new Set([...verified, ...completed].map((record) => record.path));
+        const packProgress = getPackProgress(packs, levelPaths, finished);
+        const finishedPacks = packProgress.filter((pack) => pack.done === pack.total);
+        const packBonus = finishedPacks.reduce((sum, pack) => sum + pack.bonus, 0);
         return {
             user,
-            total: round(total),
+            total: round(total + packBonus),
+            packProgress,
+            packsFinished: finishedPacks.length,
+            packBonus,
             ...scores,
         };
     });
