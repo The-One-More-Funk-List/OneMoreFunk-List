@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/pages/editor.css?v=editor-review">
-    <script type="module" src="js/editor.js?v=editor-session"></script>
+    <link rel="stylesheet" href="css/pages/editor.css?v=editor-packs">
+    <script type="module" src="js/editor.js?v=editor-packs"></script>
 </head>
 <body>
     <header>
@@ -40,6 +40,7 @@
             </div>
             <nav id="editor-navigation" class="editor-navigation" aria-label="Editor workspace" hidden>
                 <button id="levels-tab" type="button" aria-controls="level-workspace" aria-pressed="true">Levels</button>
+                <button id="packs-tab" type="button" aria-controls="pack-workspace" aria-pressed="false">Packs</button>
                 <button id="submissions-tab" type="button" aria-controls="submission-inbox" aria-pressed="false">Incoming Records</button>
             </nav>
             <section id="submission-inbox" aria-labelledby="inbox-title" hidden>
@@ -51,6 +52,28 @@
                     </div>
                 </div>
                 <div id="submission-results" aria-live="polite"></div>
+            </section>
+            <section id="pack-workspace" class="editor-layout" aria-label="Pack editor" hidden>
+                <aside>
+                    <div class="toolbar">
+                        <h2>Level packs</h2>
+                        <button id="new-pack" type="button">New pack</button>
+                    </div>
+                    <div id="pack-list" class="editor-navigation" aria-label="Choose a pack"></div>
+                </aside>
+                <div id="pack-form" class="pack-form" hidden>
+                    <div class="toolbar">
+                        <h2>Pack details</h2>
+                        <button id="delete-pack" type="button" class="danger">Remove pack</button>
+                    </div>
+                    <div class="level-fields">
+                        <label>Pack name <input id="pack-name" maxlength="80"></label>
+                        <label>Bonus points <input id="pack-bonus" type="number" min="0" max="1000000" step="1"></label>
+                    </div>
+                    <label>Search levels <input id="pack-search" type="search" placeholder="Level name" autocomplete="off"></label>
+                    <p id="pack-count" role="status"></p>
+                    <div id="pack-level-options" role="region" aria-label="Levels in this pack" tabindex="0"></div>
+                </div>
             </section>
             <div id="level-workspace" class="editor-layout">
                 <aside>
