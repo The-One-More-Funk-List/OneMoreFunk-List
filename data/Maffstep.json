@@ -2,14 +2,16 @@
     "id": 109185557,
     "name": "Maffstep",
     "author": "MaFFaKa",
-    "creators": ["MaFFaKa"],
+    "creators": [
+        "MaFFaKa"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/qY4dtXjiyno",
     "percentToQualify": "70",
     "records": [
         {
             "user": "JacobRBLX123",
-            "percent": 95
+            "percent": 100
         }
     ]
 }
