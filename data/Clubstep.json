@@ -1,8 +1,10 @@
 {
-    "id": 0,
+    "id": 23,
     "name": "Clubstep",
     "author": "Robtop",
-    "creators": ["Robtop"],
+    "creators": [
+        "Robtop"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/gok5ShDXxg4",
     "percentToQualify": "70",
@@ -22,6 +24,10 @@
         {
             "user": "JJAura",
             "percent": 100
+        },
+        {
+            "user": "tybing01",
+            "percent": 10
         }
     ]
 }
