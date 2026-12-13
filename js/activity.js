@@ -1,6 +1,6 @@
-function bestRuns(level) {
+function bestRuns(level, includeHidden = false) {
     const runs = new Map();
-    if (!level || level.disabled) return runs;
+    if (!level || (level.disabled && !includeHidden)) return runs;
     for (const record of [...level.records, { user: level.verifier, percent: 100 }]) {
         const user = record.user?.trim();
         const percent = Number(record.percent);
@@ -18,7 +18,7 @@ export async function collectActivity(before, after, packs, order, readLevel, da
 
     for (const [path, level] of after) {
         if (!listed.has(path)) continue;
-        const previous = bestRuns(before.get(path));
+        const previous = bestRuns(before.get(path), true);
         for (const [key, { user, percent }] of bestRuns(level)) {
             const from = previous.get(key)?.percent ?? 0;
             if (percent <= from) continue;
@@ -33,7 +33,7 @@ export async function collectActivity(before, after, packs, order, readLevel, da
     const snapshots = new Map();
     function getRuns(path) {
         if (!snapshots.has(path)) {
-            snapshots.set(path, Promise.resolve(after.has(path) ? after.get(path) : before.get(path) ?? readLevel(path)).then(bestRuns));
+            snapshots.set(path, Promise.resolve(after.has(path) ? after.get(path) : before.get(path) ?? readLevel(path)).then((level) => bestRuns(level)));
         }
         return snapshots.get(path);
     }
