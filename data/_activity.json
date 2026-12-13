@@ -1,5 +1,20 @@
 [
     {
+        "type": "pack",
+        "user": "JJAura",
+        "name": "Robtop Trilogy",
+        "bonus": 75,
+        "date": "2026-12-13T17:42:06.741Z"
+    },
+    {
+        "type": "completion",
+        "user": "JJAura",
+        "name": "Theory of Everything 2",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-13T17:42:06.741Z"
+    },
+    {
         "type": "progress",
         "user": "tybing01",
         "name": "Clubstep",
