@@ -1,4 +1,5 @@
 import { fetchList } from './content.js';
+import { collectActivity } from './activity.js';
 import { getYoutubeIdFromUrl } from './util.js';
 
 const repo = '/repos/The-One-More-Funk-List/OneMoreFunk-List';
@@ -658,6 +659,14 @@ form.onsubmit = (event) => {
         }
 
         status('Saving to GitHub…');
+        const activity = await collectActivity(
+            originals, drafts, packs, order, (path) => readJson(path + '.json', head), new Date().toISOString()
+        );
+        if (activity.length) {
+            const previous = await readJson('_activity.json', head);
+            if (!Array.isArray(previous)) throw new Error('The recent changes file is invalid.');
+            write('_activity', [...activity, ...previous].slice(0, 150));
+        }
         const current = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
         if (current !== head) {
             throw new Error('GitHub has newer changes. Reconnect to load them before editing again.');
