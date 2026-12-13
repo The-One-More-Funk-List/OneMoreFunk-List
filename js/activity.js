@@ -53,3 +53,17 @@ export async function collectActivity(before, after, packs, order, readLevel, da
 
     return entries.reverse();
 }
+
+export async function collectPositionActivity(previousOrder, order, moved, readLevel, date) {
+    const previous = new Map(previousOrder.map((path, index) => [path, index + 1]));
+    const entries = await Promise.all(order.map(async (path, index) => {
+        const from = previous.get(path);
+        const to = index + 1;
+        if (from !== undefined && (!moved.has(path) || from === to)) return null;
+        const level = await readLevel(path);
+        if (!level || level.disabled) return null;
+        if (from === undefined) return { type: 'level-added', name: level.name, to, date };
+        return { type: 'level-moved', name: level.name, from, to, date };
+    }));
+    return entries.filter(Boolean);
+}
