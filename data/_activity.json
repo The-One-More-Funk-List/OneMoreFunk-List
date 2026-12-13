@@ -1,5 +1,13 @@
 [
     {
+        "type": "progress",
+        "user": "tybing01",
+        "name": "Clubstep",
+        "percent": 83,
+        "from": 77,
+        "date": "2026-12-13T17:21:28.842Z"
+    },
+    {
         "type": "completion",
         "user": "JacobRBLX123",
         "name": "Clubstep v2",
