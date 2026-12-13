@@ -13,6 +13,8 @@ export default {
                     <li v-for="(event, index) in entries" :key="index" class="pack-disclosure">
                         <p v-if="event.type === 'pack'"><strong>{{ event.user }}</strong> completed the <strong>{{ event.name }}</strong> pack and earned {{ event.bonus }} bonus points.</p>
                         <p v-else-if="event.type === 'completion'"><strong>{{ event.user }}</strong> beat <strong>{{ event.name }}</strong>.</p>
+                        <p v-else-if="event.type === 'level-added'"><strong>{{ event.name }}</strong> was added at list position {{ event.to }}.</p>
+                        <p v-else-if="event.type === 'level-moved'"><strong>{{ event.name }}</strong> moved from list position {{ event.from }} to {{ event.to }}.</p>
                         <p v-else><strong>{{ event.user }}</strong> {{ event.from ? 'improved from ' + event.from + '% to ' : 'reached ' }}{{ event.percent }}% on <strong>{{ event.name }}</strong>.</p>
                         <time :datetime="event.date">{{ dateLabel(event.date) }}</time>
                     </li>
