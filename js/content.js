@@ -140,6 +140,9 @@ export async function fetchLeaderboard() {
             .reduce((prev, cur) => prev + cur.score, 0);
 
         const finished = new Set([...verified, ...completed].map((record) => record.path));
+        const missingDemons = (list ?? []).flatMap(([level], index) =>
+            level && !finished.has(level.path) ? [{ path: level.path, name: level.name, rank: index + 1 }] : []
+        );
         const packProgress = getPackProgress(packs, levelNames, finished);
         const finishedPacks = packProgress.filter((pack) => pack.done === pack.total);
         const packBonus = finishedPacks.reduce((sum, pack) => sum + pack.bonus, 0);
@@ -147,6 +150,9 @@ export async function fetchLeaderboard() {
             user,
             total: round(total + packBonus),
             packProgress,
+            missingDemons,
+            demonsBeaten: levelNames.size - missingDemons.length,
+            demonCount: levelNames.size,
             packsFinished: finishedPacks.length,
             packBonus,
             ...scores,
