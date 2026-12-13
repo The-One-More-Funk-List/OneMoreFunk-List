@@ -45,6 +45,16 @@ export default {
                     <div class="player" v-if="entry">
                         <h1>#{{ selected + 1 }} {{ entry.user }}</h1>
                         <h3>{{ entry.total }}</h3>
+                        <details class="pack-disclosure" :key="'demons-' + selected">
+                            <summary>Demons beaten · {{ entry.demonsBeaten ?? 0 }}/{{ entry.demonCount ?? 0 }}</summary>
+                            <p v-if="!entry.missingDemons?.length">No missing demons.</p>
+                            <template v-else>
+                                <p>{{ entry.missingDemons.length }} still to beat</p>
+                                <ul class="pack-levels player-records" aria-label="Missing demons" tabindex="0">
+                                    <li v-for="demon in entry.missingDemons" :key="demon.path">{{ demon.name }} <span>{{ demon.rank <= 75 ? '#' + demon.rank : 'Legacy' }}</span></li>
+                                </ul>
+                            </template>
+                        </details>
                         <details class="pack-disclosure" :key="'packs-' + selected">
                             <summary>Pack progress · {{ entry.packsFinished ?? 0 }}/{{ entry.packProgress?.length ?? 0 }} finished</summary>
                             <p>{{ localize(entry.packBonus ?? 0) }} bonus points earned</p>
