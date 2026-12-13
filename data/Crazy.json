@@ -2,11 +2,16 @@
     "id": 40945673,
     "name": "CraZy",
     "author": "DavJT",
-    "creators": ["DavJT"],
+    "creators": [
+        "DavJT"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/g_MP6BENHEs",
     "percentToQualify": "70",
     "records": [
-
+        {
+            "user": "JacobRBLX123",
+            "percent": 80
+        }
     ]
 }
