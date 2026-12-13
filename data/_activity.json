@@ -1,5 +1,13 @@
 [
     {
+        "type": "progress",
+        "user": "JacobRBLX123",
+        "name": "Clubstep v2",
+        "percent": 83,
+        "from": 0,
+        "date": "2026-12-13T14:13:40.617Z"
+    },
+    {
         "type": "level-moved",
         "name": "Maffstep",
         "from": 34,
