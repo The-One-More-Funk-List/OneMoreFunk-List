@@ -1,5 +1,19 @@
 [
     {
+        "type": "level-moved",
+        "name": "Maffstep",
+        "from": 34,
+        "to": 32,
+        "date": "2026-12-13T14:02:21.193Z"
+    },
+    {
+        "type": "level-moved",
+        "name": "Trump Circles",
+        "from": 32,
+        "to": 34,
+        "date": "2026-12-13T14:02:21.193Z"
+    },
+    {
         "type": "progress",
         "user": "tybing01",
         "name": "Clubstep",
