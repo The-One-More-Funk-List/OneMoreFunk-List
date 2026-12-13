@@ -1,5 +1,5 @@
 import { fetchList } from './content.js';
-import { collectActivity } from './activity.js';
+import { collectActivity, collectPositionActivity } from './activity.js?v=positions';
 import { getYoutubeIdFromUrl } from './util.js';
 
 const repo = '/repos/The-One-More-Funk-List/OneMoreFunk-List';
@@ -24,6 +24,7 @@ let formChanged = false;
 const deleted = new Set();
 const publishedDisabled = new Set();
 let loadedOrder, dragged;
+const movedLevels = new Set();
 let packs = [], savedPacks = '', selectedPack, packsReady = false;
 let dropTarget;
 const rank = $('rank');
@@ -307,6 +308,7 @@ function moveLevel(path, index, focusControl) {
     if (from < 0 || index < 0 || index >= order.length || index === from) return;
     order.splice(from, 1);
     order.splice(index, 0, path);
+    movedLevels.add(path);
     setDirty(true);
     renderRanking();
     if (focusControl) {
@@ -481,6 +483,7 @@ async function loadWorkspace() {
     if (levelSearch) levelSearch.value = '';
     if (recordSearch) recordSearch.value = '';
     loadedOrder = [...order];
+    movedLevels.clear();
     packsReady = false;
     packs = [];
     selectedPack = undefined;
@@ -659,9 +662,13 @@ form.onsubmit = (event) => {
         }
 
         status('Saving to GitHub…');
-        const activity = await collectActivity(
-            originals, drafts, packs, order, (path) => readJson(path + '.json', head), new Date().toISOString()
+        const date = new Date().toISOString();
+        const readLevel = (path) => readJson(path + '.json', head);
+        const activity = await collectActivity(originals, drafts, packs, order, readLevel, date);
+        const positions = await collectPositionActivity(
+            loadedOrder, order, movedLevels, (path) => drafts.get(path) ?? originals.get(path) ?? readLevel(path), date
         );
+        activity.unshift(...positions);
         if (activity.length) {
             const previous = await readJson('_activity.json', head);
             if (!Array.isArray(previous)) throw new Error('The recent changes file is invalid.');
@@ -687,6 +694,7 @@ form.onsubmit = (event) => {
         });
         head = commit.sha;
         loadedOrder = [...order];
+        movedLevels.clear();
         if (packsReady) savedPacks = JSON.stringify(packs);
         for (const [path, data] of drafts) originals.set(path, data);
         drafts.clear();
