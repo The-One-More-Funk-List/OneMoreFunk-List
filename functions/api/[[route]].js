@@ -122,8 +122,8 @@ async function submit(request, env) {
     const level = requiredText(body.level, 'level name', 120);
     const percent = body.percent;
     if (!Number.isInteger(percent) || percent < 1 || percent > 100) throw new Error('Enter a completion percentage from 1 to 100.');
-    const proof = requiredText(body.proof, 'proof URL', 600);
-    if (new URL(proof).protocol !== 'https:') throw new Error('Proof must use an HTTPS URL.');
+    const proof = body.proof == null || body.proof === '' ? '' : requiredText(body.proof, 'proof URL', 600);
+    if (proof && new URL(proof).protocol !== 'https:') throw new Error('Proof must use an HTTPS URL.');
     const hz = body.hz ?? null;
     if (hz !== null && (!Number.isInteger(hz) || hz < 1 || hz > 10000)) throw new Error('Enter a valid refresh rate.');
     const notes = body.notes == null || body.notes === '' ? '' : requiredText(body.notes, 'note', 1000);
