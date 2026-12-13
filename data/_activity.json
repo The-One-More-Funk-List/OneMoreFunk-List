@@ -1,5 +1,13 @@
 [
     {
+        "type": "completion",
+        "user": "MatthewQ",
+        "name": "Space Circles",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-13T21:31:12.712Z"
+    },
+    {
         "type": "progress",
         "user": "tybing01",
         "name": "Clubstep",

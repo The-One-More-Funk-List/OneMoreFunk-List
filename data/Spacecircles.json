@@ -2,11 +2,16 @@
     "id": 9864147,
     "name": "Space Circles",
     "author": "SUOMI",
-    "creators": ["SUOMI"],
+    "creators": [
+        "SUOMI"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/SSeNcY2s_ug",
     "percentToQualify": "75",
     "records": [
-
+        {
+            "user": "MatthewQ",
+            "percent": 100
+        }
     ]
 }
