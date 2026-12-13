@@ -2,7 +2,9 @@
     "id": 13519,
     "name": "The Nightmare",
     "author": "Jax",
-    "creators": ["Jax"],
+    "creators": [
+        "Jax"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/Xl4stg-bsxk",
     "percentToQualify": "70",
@@ -18,6 +20,10 @@
         {
             "user": "foxy_destroyer47",
             "percent": 100
+        },
+        {
+            "user": "iceblaster8",
+            "percent": 95
         }
     ]
 }
