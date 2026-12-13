@@ -307,6 +307,9 @@
             }
             .pack-levels li span { color: var(--muted); }
             .pack-levels li .pack-complete { color: var(--accent); }
+            .page-activity time { color: var(--muted); font-size: .8rem; }
+            .page-activity strong { color: var(--accent); }
+            .page-leaderboard .pack-levels.player-records { gap: 0; }
         </style>
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
@@ -327,6 +330,9 @@
                 </router-link>
                 <router-link class="nav__tab" to="/leaderboard">
                     <span class="type-label-lg">Leaderboard</span>
+                </router-link>
+                <router-link class="nav__tab" to="/activity">
+                    <span class="type-label-lg">Recent Changes</span>
                 </router-link>
                 <router-link class="nav__tab" to="/roulette">
                     <span class="type-label-lg">Roulette</span>
