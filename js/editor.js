@@ -865,12 +865,14 @@ async function loadInbox() {
             ].filter(Boolean).join(' · ');
             const actions = document.createElement('div');
             actions.className = 'submission-actions';
-            const proof = document.createElement('a');
-            proof.href = submission.proof;
-            proof.target = '_blank';
-            proof.rel = 'noopener noreferrer';
-            proof.textContent = 'Watch proof';
-            actions.append(proof);
+            if (submission.proof) {
+                const proof = document.createElement('a');
+                proof.href = submission.proof;
+                proof.target = '_blank';
+                proof.rel = 'noopener noreferrer';
+                proof.textContent = 'Watch proof';
+                actions.append(proof);
+            }
 
             card.append(heading, player, detail);
             if (submission.notes) {
