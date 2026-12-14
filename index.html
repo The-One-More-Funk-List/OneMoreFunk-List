@@ -310,6 +310,15 @@
             .page-activity time { color: var(--muted); font-size: .8rem; }
             .page-activity strong { color: var(--accent); }
             .page-leaderboard .pack-levels.player-records { gap: 0; }
+            .stats-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: center; }
+            .stats-layout canvas { width: 100%; height: auto; display: block; }
+            .stats-table { width: 100%; text-align: left; font-size: .875rem; overflow-wrap: anywhere; }
+            .stats-table th, .stats-table td { padding: .6rem .4rem; border-bottom: 1px solid var(--line); }
+            .stats-table td:last-child, .stats-table thead th:last-child { text-align: right; white-space: nowrap; }
+            .stats-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-top: 1rem; }
+            .stats-controls button { background: var(--color-background-hover); color: var(--color-on-background); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .75rem; cursor: pointer; }
+            .stats-controls button:disabled { opacity: .5; cursor: default; }
+            @media (max-width: 44rem) { .stats-layout { grid-template-columns: minmax(0, 1fr); } }
         </style>
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
@@ -330,6 +339,9 @@
                 </router-link>
                 <router-link class="nav__tab" to="/leaderboard">
                     <span class="type-label-lg">Leaderboard</span>
+                </router-link>
+                <router-link class="nav__tab" to="/stats">
+                    <span class="type-label-lg">Stats</span>
                 </router-link>
                 <router-link class="nav__tab" to="/activity">
                     <span class="type-label-lg">Recent Changes</span>
