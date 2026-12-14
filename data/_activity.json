@@ -2,6 +2,14 @@
     {
         "type": "completion",
         "user": "MatthewQ",
+        "name": "Problematic",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-14T17:53:46.496Z"
+    },
+    {
+        "type": "completion",
+        "user": "MatthewQ",
         "name": "DeCode",
         "percent": 100,
         "from": 0,
