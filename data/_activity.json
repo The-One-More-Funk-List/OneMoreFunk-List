@@ -1,5 +1,13 @@
 [
     {
+        "type": "progress",
+        "user": "JJAura",
+        "name": "iSpyWithMyLittleEye",
+        "percent": 80,
+        "from": 0,
+        "date": "2026-12-14T19:31:37.470Z"
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "DeCode",

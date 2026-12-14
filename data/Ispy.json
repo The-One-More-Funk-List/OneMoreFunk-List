@@ -2,7 +2,9 @@
     "id": 89886591,
     "name": "iSpyWithMyLittleEye",
     "author": "Voxicat",
-    "creators": ["Voxicat"],
+    "creators": [
+        "Voxicat"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/Ow7nDnZTbDw",
     "percentToQualify": "70",
@@ -18,6 +20,10 @@
         {
             "user": "Boo_79",
             "percent": 100
+        },
+        {
+            "user": "JJAura",
+            "percent": 80
         }
     ]
 }
