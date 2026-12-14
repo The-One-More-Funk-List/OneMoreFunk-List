@@ -2,7 +2,9 @@
     "id": 1347537,
     "name": "invisible clubstep",
     "author": "-",
-    "creators": ["-"],
+    "creators": [
+        "-"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/9UDKGs6-FQ8",
     "percentToQualify": "70",
@@ -17,6 +19,10 @@
         },
         {
             "user": "JJAura",
+            "percent": 100
+        },
+        {
+            "user": "MatthewQ",
             "percent": 100
         }
     ]
