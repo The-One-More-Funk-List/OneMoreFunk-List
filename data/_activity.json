@@ -1,5 +1,20 @@
 [
     {
+        "type": "pack",
+        "user": "JacobRBLX123",
+        "name": "Hard Demon Pack",
+        "bonus": 200,
+        "date": "2026-12-14T17:46:03.621Z"
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "CraZy",
+        "percent": 100,
+        "from": 80,
+        "date": "2026-12-14T17:46:03.621Z"
+    },
+    {
         "type": "progress",
         "user": "JJAura",
         "name": "DeCode",
