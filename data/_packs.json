@@ -58,5 +58,16 @@
             "NineCircles",
             "Jawbreaker"
         ]
+    },
+    {
+        "id": "1ad12f53-83e3-45fe-9de9-48fbfebc5862",
+        "name": "XL Pack 1",
+        "bonus": 115,
+        "levels": [
+            "FutureFunk",
+            "Dearnostalgists",
+            "BeatConnection",
+            "MrCrazyHands"
+        ]
     }
 ]
