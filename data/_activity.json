@@ -1,5 +1,13 @@
 [
     {
+        "type": "completion",
+        "user": "Liampeps",
+        "name": "Deadlocked",
+        "percent": 100,
+        "from": 80,
+        "date": "2026-12-14T22:48:16.987Z"
+    },
+    {
         "type": "progress",
         "user": "Liampeps",
         "name": "Deadlocked",
