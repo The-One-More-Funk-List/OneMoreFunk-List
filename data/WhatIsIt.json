@@ -2,7 +2,9 @@
     "id": 61348317,
     "name": "What is it",
     "author": "Booglee",
-    "creators": ["Booglee"],
+    "creators": [
+        "Booglee"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/QxV_PvhXvec",
     "percentToQualify": "80",
@@ -29,6 +31,10 @@
         },
         {
             "user": "JCAura",
+            "percent": 100
+        },
+        {
+            "user": "Liampeps",
             "percent": 100
         }
     ]

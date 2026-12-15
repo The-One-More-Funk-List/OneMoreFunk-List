@@ -1,5 +1,13 @@
 [
     {
+        "type": "completion",
+        "user": "Liampeps",
+        "name": "What is it",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-15T22:21:52.290Z"
+    },
+    {
         "type": "level-added",
         "name": "Speed of Light",
         "to": 49,
