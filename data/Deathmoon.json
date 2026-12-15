@@ -2,11 +2,16 @@
     "id": 8660411,
     "name": "Death Moon",
     "author": "Caustic",
-    "creators": ["Caustic"],
+    "creators": [
+        "Caustic"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/_i1X9uFYxVE",
     "percentToQualify": "65",
     "records": [
-
+        {
+            "user": "MatthewQ",
+            "percent": 100
+        }
     ]
 }
