@@ -1,5 +1,13 @@
 [
     {
+        "type": "progress",
+        "user": "JJAura",
+        "name": "The Nightmare",
+        "percent": 95,
+        "from": 0,
+        "date": "2026-12-15T21:42:40.252Z"
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "Future Funk",
