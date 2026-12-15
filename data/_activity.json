@@ -1,5 +1,20 @@
 [
     {
+        "type": "pack",
+        "user": "Liampeps",
+        "name": "Robtop Trilogy",
+        "bonus": 75,
+        "date": "2026-12-15T22:07:11.366Z"
+    },
+    {
+        "type": "completion",
+        "user": "Liampeps",
+        "name": "Theory of Everything 2",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-15T22:07:11.366Z"
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "The Nightmare",
