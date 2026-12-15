@@ -1,5 +1,19 @@
 [
     {
+        "type": "level-added",
+        "name": "Speed of Light",
+        "to": 49,
+        "date": "2026-12-15T22:21:33.250Z"
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "Speed of Light",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-15T22:21:33.250Z"
+    },
+    {
         "type": "pack",
         "user": "Liampeps",
         "name": "Robtop Trilogy",
