@@ -2,7 +2,9 @@
     "id": 44062068,
     "name": "Future Funk",
     "author": "JonathanGD",
-    "creators": ["JonathanGD"],
+    "creators": [
+        "JonathanGD"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/2CZM4Oi_hdA",
     "percentToQualify": "70",
@@ -17,7 +19,7 @@
         },
         {
             "user": "JJAura",
-            "percent": 99
+            "percent": 100
         }
     ]
 }
