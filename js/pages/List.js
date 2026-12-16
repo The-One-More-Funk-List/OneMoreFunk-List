@@ -37,10 +37,7 @@ export default {
                             </td>
                             <td class="level" :class="{ 'active': selected == i, 'error': !level }">
                                 <button @click="selected = i; toggledShowcase = false; playing = false; filter = 'All records'; copied = false">
-                                    <svg class="demon" viewBox="0 0 32 32" aria-hidden="true" :style="{color:colors[i%colors.length]}">
-<path fill="currentColor" stroke="#030405" stroke-width="2" d="M2 2L10 8H22L30 2V14L28 18V26L23 30H9L4 26V18L2 14Z"/>
-<path fill="#101114" d="M5 11L15 16V19H9L5 16ZM27 11L17 16V19H23L27 16ZM8 21H24V27H8Z"/>
-<path fill="white" d="M8 14L13 17H8ZM24 14L19 17H24ZM10 22H14L12 25ZM18 22H22L20 25ZM14 26L16 23L18 26Z"/></svg>
+                                    <span class="demon" :data-demon="difficulty(level)" :title="difficulty(level) + ' Demon'" aria-hidden="true"></span>
 <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                                 </button>
                             </td>
@@ -129,7 +126,6 @@ export default {
         editors: [],
         loading: true,
         selected: 0, playing:false, full:false, fillWindow:false, copied:false, filter:'All records',
-        colors:['#ff3636','#be53ff','#ff6529','#409bff','#aeb8cb','#22eee3','#fae221','#d266ff','#23adff','#ffae14'],
         searchQuery: "",
         toggledShowcase: false,
         errors: [],
@@ -203,6 +199,9 @@ export default {
         this.loading = false;
     },
     methods: {
+        difficulty(level) {
+            return ['Medium','Hard','Insane','Extreme'].includes(level?.difficulty) ? level.difficulty : 'Easy';
+        },
         syncFullscreen() {
             this.full = !!this.$refs.player && document.fullscreenElement === this.$refs.player;
         },

@@ -3,12 +3,13 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/pages/editor.css?v=lime1">
-    <script type="module" src="js/editor.js?v=activity-positions"></script>
+    <script type="module" src="js/editor.js?v=difficulties1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
+    <link rel="stylesheet" href="/css/demons.css">
 </head>
 <body>
     <header>
@@ -96,6 +97,17 @@
                             <button id="delete-level" type="button" class="danger">Delete level</button>
                         </div>
                         <button id="discard-new" type="button" hidden>Discard new level</button>
+                        <fieldset>
+                            <legend>Demon difficulty</legend>
+                            <input id="difficulty" type="hidden" value="Easy">
+                            <div class="difficulty-options">
+                                <label><input type="radio" name="demon-choice" value="Easy" checked><span class="demon" data-demon="Easy" aria-hidden="true"></span>Easy</label>
+                                <label><input type="radio" name="demon-choice" value="Medium"><span class="demon" data-demon="Medium" aria-hidden="true"></span>Medium</label>
+                                <label><input type="radio" name="demon-choice" value="Hard"><span class="demon" data-demon="Hard" aria-hidden="true"></span>Hard</label>
+                                <label><input type="radio" name="demon-choice" value="Insane"><span class="demon" data-demon="Insane" aria-hidden="true"></span>Insane</label>
+                                <label><input type="radio" name="demon-choice" value="Extreme"><span class="demon" data-demon="Extreme" aria-hidden="true"></span>Extreme</label>
+                            </div>
+                        </fieldset>
                         <label>List position (including hidden levels) <input id="rank" type="number" min="1" step="1" required></label>
                         <div class="level-fields">
                             <label>Level name <input id="name" required></label>

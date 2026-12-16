@@ -12,7 +12,7 @@ const ranking = $('level-order');
 const metadataFields = {
     name: 'name', id: 'level-id', author: 'author', creators: 'creators',
     verifier: 'verifier', percentToQualify: 'qualification', verification: 'verification',
-    showcase: 'showcase', password: 'password', handcam: 'handcam',
+    showcase: 'showcase', password: 'password', handcam: 'handcam', difficulty: 'difficulty',
 };
 const optionalFields = new Set(['showcase', 'password', 'handcam']);
 const names = new Map();
@@ -231,6 +231,10 @@ function showLevel(path, data) {
     } else {
         renderRecords();
     }
+    const choices = form.elements.namedItem('demon-choice');
+    const difficulty = $('difficulty');
+    if (!['Easy','Medium','Hard','Insane','Extreme'].includes(difficulty.value)) difficulty.value = 'Easy';
+    choices.value = difficulty.value;
     renderRanking();
 }
 
@@ -565,6 +569,7 @@ $('disconnect').onclick = () => run(async () => {
 });
 
 form.oninput = (event) => {
+    if (event.target.name === 'demon-choice') $('difficulty').value = event.target.value;
     if (event.target === recordSearch || event.target === rank) return;
     formChanged = true;
     setDirty(true);

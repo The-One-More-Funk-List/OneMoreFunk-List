@@ -1,0 +1,18 @@
+.demon {
+    display:inline-block;
+    width:2.25rem;
+    height:2.25rem;
+    flex:none;
+    background:url('/assets/demons.png') no-repeat 0 50% / 500% 100%;
+}
+.demon[data-demon="Easy"] { background-position: 0% 50%; }
+.demon[data-demon="Medium"] { background-position: 25% 50%; }
+.demon[data-demon="Hard"] { background-position: 50% 50%; }
+.demon[data-demon="Insane"] { background-position: 75% 50%; }
+.demon[data-demon="Extreme"] { background-position: 100% 50%; }
+.difficulty-options {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:.5rem;margin-top:.65rem}
+.difficulty-options label {position:relative;cursor:pointer;justify-items:center;align-content:center;border:1px solid var(--line);border-radius:.65rem;background:var(--input);padding:.65rem .2rem}
+.difficulty-options input[type=radio] {position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.difficulty-options label:hover {border-color:var(--muted)}
+.difficulty-options label:has(:checked) {color:var(--accent);border-color:var(--accent);background:#242f12}
+.difficulty-options label:focus-within {outline:2px solid white;outline-offset:2px}
