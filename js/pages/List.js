@@ -51,7 +51,12 @@ export default {
             <div class="level-container">
                 <div class="level" v-if="level">
                     <section class="feature">
-    <iframe v-if="playing" class="video" title="Level video" :src="video + '?autoplay=1'" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <div v-if="playing" ref="player" class="preview-player" :class="{'fill-window': fillWindow}" @fullscreenchange="syncFullscreen">
+        <iframe class="video" title="Level video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen :src="video + '?autoplay=1&fs=1&playsinline=1'"></iframe>
+        <button type="button" class="expand-video" @click="toggleFullscreen">
+            <span aria-hidden="true">⛶</span>{{ full || fillWindow ? 'Exit fullscreen' : 'Fullscreen' }}
+        </button>
+    </div>
     <button v-else class="poster" @click="playing = true" :aria-label="'Play ' + level.name">
         <img v-if="video.split('/').pop()" :src="'https://i.ytimg.com/vi/' + video.split('/').pop() + '/hqdefault.jpg'" alt="" :key="video" @error="$event.target.hidden = true">
         <span class="caption"><b class="display">#{{selected+1}}</b><h1>{{level.name}}</h1><em class="display">by {{level.author}}</em></span>
@@ -123,7 +128,7 @@ export default {
         list: [],
         editors: [],
         loading: true,
-        selected: 0, playing:false, copied:false, filter:'All records',
+        selected: 0, playing:false, full:false, fillWindow:false, copied:false, filter:'All records',
         colors:['#ff3636','#be53ff','#ff6529','#409bff','#aeb8cb','#22eee3','#fae221','#d266ff','#23adff','#ffae14'],
         searchQuery: "",
         toggledShowcase: false,
@@ -168,7 +173,11 @@ export default {
             if (this.$refs.levelResults) this.$refs.levelResults.scrollTop = 0;
         },
     },
+    beforeUnmount() {
+        document.removeEventListener('keydown', this.exitWindow);
+    },
     async mounted() {
+        document.addEventListener('keydown', this.exitWindow);
         // Hide loading spinner
         this.list = await fetchList();
         this.editors = await fetchEditors();
@@ -194,6 +203,26 @@ export default {
         this.loading = false;
     },
     methods: {
+        syncFullscreen() {
+            this.full = !!this.$refs.player && document.fullscreenElement === this.$refs.player;
+        },
+        exitWindow(event) {
+            if (event.key === 'Escape') this.fillWindow = false;
+        },
+        async toggleFullscreen() {
+            const player = this.$refs.player;
+            if (this.fillWindow) {
+                this.fillWindow = false;
+            } else if (document.fullscreenElement === player) {
+                await document.exitFullscreen();
+            } else {
+                try {
+                    await player.requestFullscreen();
+                } catch {
+                    if (this.$refs.player === player) this.fillWindow = true;
+                }
+            }
+        },
         async copyId() {
             const id=this.level.id;
             try { await navigator.clipboard.writeText(String(id)); }
