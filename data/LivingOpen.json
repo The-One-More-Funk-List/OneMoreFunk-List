@@ -2,7 +2,9 @@
     "id": 96716452,
     "name": "Living Open",
     "author": "MaFFaKa",
-    "creators": ["MaFFaKa"],
+    "creators": [
+        "MaFFaKa"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/NKIg8lm48jk",
     "percentToQualify": "80",
@@ -11,5 +13,6 @@
             "user": "Alexmoss27611",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Medium"
 }

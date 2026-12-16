@@ -2,7 +2,9 @@
     "id": 82824219,
     "name": "MikuMikuMikuMiku",
     "author": "OddMod",
-    "creators": ["OddMod"],
+    "creators": [
+        "OddMod"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/Mq0x8eM22Dc",
     "percentToQualify": "90",
@@ -11,5 +13,6 @@
             "user": "Alexmoss27611",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Insane"
 }

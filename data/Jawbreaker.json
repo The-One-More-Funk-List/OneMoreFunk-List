@@ -2,7 +2,9 @@
     "id": 6939821,
     "name": "Jawbreaker",
     "author": "ZenthicAlpha",
-    "creators": ["ZenthicAlpha"],
+    "creators": [
+        "ZenthicAlpha"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/nze1RVN_H5c",
     "percentToQualify": "80",
@@ -15,5 +17,6 @@
             "user": "Alexmoss27611",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Hard"
 }

@@ -2,7 +2,9 @@
     "id": 34085027,
     "name": "B",
     "author": "Motelyorc",
-    "creators": ["Motelyorc"],
+    "creators": [
+        "Motelyorc"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/ohKPqGxotao",
     "percentToQualify": "80",
@@ -27,5 +29,6 @@
             "user": "JCAura",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Medium"
 }

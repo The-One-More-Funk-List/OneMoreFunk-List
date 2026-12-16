@@ -2,11 +2,12 @@
     "id": 7887341,
     "name": "Grey Trap",
     "author": "Clasi",
-    "creators": ["Clasi"],
+    "creators": [
+        "Clasi"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/mQqbREY2HWA",
     "percentToQualify": "65",
-    "records": [
-
-    ]
+    "records": [],
+    "difficulty": "Hard"
 }

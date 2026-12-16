@@ -2,7 +2,9 @@
     "id": 60619762,
     "name": "Denouement",
     "author": "Synactive GD",
-    "creators": ["Synactive GD"],
+    "creators": [
+        "Synactive GD"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/ik_0gAtYGZc",
     "percentToQualify": "5",
@@ -11,5 +13,6 @@
             "user": "JacobRBLX123",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Insane"
 }

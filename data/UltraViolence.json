@@ -2,7 +2,9 @@
     "id": 60887211,
     "name": "Ultra violence",
     "author": "Xender Game",
-    "creators": ["Xender Game"],
+    "creators": [
+        "Xender Game"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/tL2X3Fy0BUQ",
     "percentToQualify": "60",
@@ -11,5 +13,6 @@
             "user": "Alexmoss27611",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Medium"
 }

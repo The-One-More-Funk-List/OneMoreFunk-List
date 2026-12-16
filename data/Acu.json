@@ -2,14 +2,17 @@
     "id": 61079355,
     "name": "Acu",
     "author": "neigefeu",
-    "creators": ["neigefeu"],
+    "creators": [
+        "neigefeu"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/qTE6hE1a_vU",
     "percentToQualify": "70",
     "records": [
-         {
+        {
             "user": "Alexmoss27611",
             "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Extreme"
 }
