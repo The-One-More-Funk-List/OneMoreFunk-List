@@ -1,5 +1,19 @@
 [
     {
+        "type": "level-added",
+        "name": "Ultra Paracosm",
+        "to": 51,
+        "date": "2026-12-16T21:38:08.232Z"
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "Ultra Paracosm",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-16T21:38:08.232Z"
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "Shiver",
