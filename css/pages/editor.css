@@ -231,5 +231,5 @@ input:hover,textarea:hover,select:hover {border-color:#69717c}
 #icon-name {margin:0}
 #icon-card button {justify-self:start}
 #icon-preview,#icon-default {width:96px;height:96px;border-radius:.85rem}
-#icon-default {color:#22eaff;border:6px solid;background:linear-gradient(currentColor 0 0) 24% 30%/20% 25%,linear-gradient(currentColor 0 0) 76% 30%/20% 25%,linear-gradient(currentColor 0 0) center 78%/64% 12%;background-repeat:no-repeat}
+#icon-default {background:center/contain no-repeat url('/assets/default-player.svg');border-radius:0}
 #icon-file::file-selector-button {color:black;background:var(--accent);border:0;padding:.6rem;border-radius:.4rem;cursor:pointer;font-weight:700}

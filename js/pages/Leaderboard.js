@@ -36,7 +36,7 @@ export default {
                             </td>
                             <td class="user" :class="{ 'active': selected == i }">
                                 <button @click="selected = i">
-                                    <img v-if="iconFor(ientry.user)" class="player-icon" :src="iconFor(ientry.user)" alt="">
+                                    <img class="player-icon" :src="iconFor(ientry.user)" alt="">
                                     <span class="type-label-lg">{{ ientry.user }}</span>
                                 </button>
                             </td>
@@ -45,7 +45,7 @@ export default {
                 </div>
                 <div class="player-container">
                     <div class="player" v-if="entry">
-                        <h1><img v-if="iconFor(entry.user)" class="player-icon" :src="iconFor(entry.user)" alt="">#{{ selected + 1 }} {{ entry.user }}</h1>
+                        <h1><img class="player-icon" :src="iconFor(entry.user)" alt="">#{{ selected + 1 }} {{ entry.user }}</h1>
                         <h3>{{ entry.total }}</h3>
                         <details class="pack-disclosure" :key="'demons-' + selected">
                             <summary>Demons beaten · {{ entry.demonsBeaten ?? 0 }}/{{ entry.demonCount ?? 0 }}</summary>
@@ -140,7 +140,7 @@ export default {
         this.loading = false;
     },
     methods: {
-        iconFor(name) { return this.icons.get(iconKey(name)); },
+        iconFor(name) { return this.icons.get(iconKey(name)) || '/assets/default-player.svg'; },
         localize,
     },
 };
