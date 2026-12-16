@@ -221,3 +221,15 @@ button.danger {background:#2b171c;border-color:#64303d}
 button.danger:hover:not(:disabled) {background:#512631}
 input:hover,textarea:hover,select:hover {border-color:#69717c}
 @media(min-width:65rem){.editor-layout>aside {position:sticky;top:1rem;max-height:calc(100vh - 2rem);overflow:auto}}
+
+#icon-workspace {max-width:48rem;background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,3vw,2rem)}
+#icon-controls {display:grid;gap:1rem;margin-top:1rem}
+#icon-controls select {font:inherit;color:white;background:var(--input);border:1px solid var(--line);padding:.8rem;border-radius:.6rem;width:100%}
+#icon-controls label,#icon-card>div,#icon-controls select {min-width:0}
+#icon-card {display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;background:var(--input);border-radius:.9rem;padding:1rem}
+#icon-card>div {flex:1 1 16rem;display:grid;gap:.8rem;overflow-wrap:anywhere}
+#icon-name {margin:0}
+#icon-card button {justify-self:start}
+#icon-preview,#icon-default {width:96px;height:96px;border-radius:.85rem}
+#icon-default {color:#22eaff;border:6px solid;background:linear-gradient(currentColor 0 0) 24% 30%/20% 25%,linear-gradient(currentColor 0 0) 76% 30%/20% 25%,linear-gradient(currentColor 0 0) center 78%/64% 12%;background-repeat:no-repeat}
+#icon-file::file-selector-button {color:black;background:var(--accent);border:0;padding:.6rem;border-radius:.4rem;cursor:pointer;font-weight:700}

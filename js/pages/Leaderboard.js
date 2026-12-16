@@ -1,3 +1,4 @@
+import { iconKey, loadIcons } from '../avatars.js';
 import { fetchLeaderboard } from '../content.js';
 import { localize } from '../util.js';
 
@@ -9,7 +10,7 @@ export default {
     },
     data: () => ({
         leaderboard: [],
-        loading: true,
+        loading: true, icons: new Map(),
         selected: 0,
         err: [],
     }),
@@ -35,6 +36,7 @@ export default {
                             </td>
                             <td class="user" :class="{ 'active': selected == i }">
                                 <button @click="selected = i">
+                                    <img v-if="iconFor(ientry.user)" class="player-icon" :src="iconFor(ientry.user)" alt="">
                                     <span class="type-label-lg">{{ ientry.user }}</span>
                                 </button>
                             </td>
@@ -43,7 +45,7 @@ export default {
                 </div>
                 <div class="player-container">
                     <div class="player" v-if="entry">
-                        <h1>#{{ selected + 1 }} {{ entry.user }}</h1>
+                        <h1><img v-if="iconFor(entry.user)" class="player-icon" :src="iconFor(entry.user)" alt="">#{{ selected + 1 }} {{ entry.user }}</h1>
                         <h3>{{ entry.total }}</h3>
                         <details class="pack-disclosure" :key="'demons-' + selected">
                             <summary>Demons beaten · {{ entry.demonsBeaten ?? 0 }}/{{ entry.demonCount ?? 0 }}</summary>
@@ -130,6 +132,7 @@ export default {
         },
     },
     async mounted() {
+        loadIcons().then(icons => { this.icons = icons; });
         const [leaderboard, err] = await fetchLeaderboard();
         this.leaderboard = leaderboard;
         this.err = err;
@@ -137,6 +140,7 @@ export default {
         this.loading = false;
     },
     methods: {
+        iconFor(name) { return this.icons.get(iconKey(name)); },
         localize,
     },
 };

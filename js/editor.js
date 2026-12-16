@@ -1,3 +1,4 @@
+import { parseIcons, makeIcon } from './avatars.js';
 import { fetchList } from './content.js';
 import { collectActivity, collectPositionActivity } from './activity.js?v=positions';
 import { getYoutubeIdFromUrl } from './util.js';
@@ -115,6 +116,7 @@ async function run(work, prepare) {
     $('disconnect').disabled = true;
     $('new-level').disabled = true;
     $('save').disabled = true;
+    $('icon-workspace').inert = true;
     ranking.inert = true;
     if ($('pack-workspace')) $('pack-workspace').inert = true;
     try {
@@ -128,6 +130,7 @@ async function run(work, prepare) {
         $('disconnect').disabled = false;
         $('new-level').disabled = false;
         $('save').disabled = false;
+        $('icon-workspace').inert = false;
         ranking.inert = false;
         if ($('pack-workspace')) $('pack-workspace').inert = false;
     }
@@ -148,6 +151,7 @@ function rememberPlayers(levels) {
             }
         }
     }
+    listIconPlayers();
     $('players').replaceChildren(...[...playerNames.values()]
         .sort((a, b) => a.localeCompare(b))
         .map((name) => new Option(name, name)));
@@ -488,6 +492,7 @@ async function loadWorkspace() {
     if (recordSearch) recordSearch.value = '';
     loadedOrder = [...order];
     movedLevels.clear();
+    await readIcons();
     packsReady = false;
     packs = [];
     selectedPack = undefined;
@@ -653,6 +658,7 @@ form.onsubmit = (event) => {
             });
         }
         if (JSON.stringify(order) !== JSON.stringify(loadedOrder)) write('_list', order);
+        if (icons && JSON.stringify(Object.fromEntries(icons)) !== savedIcons) write('_avatars', Object.fromEntries(icons));
         if (packsReady && JSON.stringify(packs) !== savedPacks) write('_packs', packs);
         for (const [path, data] of drafts) {
             if (JSON.stringify(data) !== JSON.stringify(originals.get(path))) write(path, data);
@@ -689,7 +695,7 @@ form.onsubmit = (event) => {
             tree: changes,
         });
         const commit = await github(repo + '/git/commits', 'POST', {
-            message: 'Update list levels and packs',
+            message: 'Update list, packs and player icons',
             tree: tree.sha,
             parents: [head],
         });
@@ -698,6 +704,7 @@ form.onsubmit = (event) => {
             force: false,
         });
         head = commit.sha;
+        if (icons) savedIcons = JSON.stringify(Object.fromEntries(icons));
         loadedOrder = [...order];
         movedLevels.clear();
         if (packsReady) savedPacks = JSON.stringify(packs);
@@ -827,15 +834,82 @@ $('delete-pack')?.addEventListener('click', () => {
 });
 $('packs-tab')?.addEventListener('click', () => showEditorPanel('packs'));
 
+let icons, savedIcons;
+const iconPlayer = $('icon-player');
+const iconFile = $('icon-file');
+function previewIcon() {
+    const key = iconPlayer.value;
+    const src = icons?.get(key);
+    $('icon-card').hidden = !key;
+    $('icon-name').textContent = playerNames.get(key) || key;
+    $('icon-default').hidden = !!src;
+    $('icon-preview').hidden = !src;
+    if (src) $('icon-preview').src = src;
+    else $('icon-preview').removeAttribute('src');
+    $('icon-remove').disabled = !src;
+    iconFile.value = '';
+}
+function listIconPlayers() {
+    if (!icons || $('icon-workspace').hidden) return;
+    const key = iconPlayer.value;
+    const query = playerKey($('icon-search').value);
+    const keys = [...new Set([...playerNames.keys(), ...icons.keys()])]
+        .filter(k => k.includes(query)).sort((a,b) => a.localeCompare(b));
+    iconPlayer.replaceChildren(...keys.map(k => new Option(playerNames.get(k) || k, k)));
+    if (keys.includes(key)) iconPlayer.value = key;
+    $('icon-status').textContent = keys.length ? '' : query ? 'No matching players.' : 'No players found yet.';
+    previewIcon();
+}
+async function readIcons() {
+    icons = null;
+    $('icon-controls').hidden = true;
+    $('icon-search').value = '';
+    try {
+        icons = parseIcons(await readJson('_avatars.json', head));
+        savedIcons = JSON.stringify(Object.fromEntries(icons));
+        $('icon-controls').hidden = false;
+    } catch {
+        $('icon-status').textContent = 'Unable to load icons. Reconnect to try again.';
+    }
+}
+$('icons-tab').onclick = () => showEditorPanel('icons');
+$('icon-search').oninput = listIconPlayers;
+iconPlayer.onchange = previewIcon;
+iconFile.onchange = () => {
+    const file = iconFile.files[0];
+    const key = iconPlayer.value;
+    if (!file || !key || busy) return;
+    run(async () => {
+        const src = await makeIcon(file);
+        const next = new Map(icons).set(key, src);
+        if (new Blob([JSON.stringify(Object.fromEntries(next), null, 4)]).size > 1000000)
+            throw Error('Icon storage is full. Remove an unused icon before uploading.');
+        icons = next;
+        setDirty(true);
+        previewIcon();
+        status('Icon ready for ' + (playerNames.get(key) || key) + '. Save to publish.');
+    }).finally(() => { iconFile.value = ''; });
+};
+$('icon-remove').onclick = () => {
+    if (!icons.delete(iconPlayer.value)) return;
+    setDirty(true);
+    previewIcon();
+    status('Default icon selected. Save to publish.');
+};
+
 function showEditorPanel(showInbox) {
     const navigation = $('editor-navigation');
     if (!navigation) return;
+    const iconsOpen = showInbox === 'icons';
+    $('icon-workspace').hidden = !iconsOpen;
+    $('icons-tab').setAttribute('aria-pressed', String(iconsOpen));
+    if (iconsOpen) listIconPlayers();
     const packsOpen = showInbox === 'packs';
     const inboxOpen = showInbox === true;
-    $('level-workspace').hidden = inboxOpen || packsOpen;
+    $('level-workspace').hidden = inboxOpen || packsOpen || iconsOpen;
     $('submission-inbox').hidden = !inboxOpen;
     if ($('pack-workspace')) $('pack-workspace').hidden = !packsOpen;
-    $('levels-tab').setAttribute('aria-pressed', String(!inboxOpen && !packsOpen));
+    $('levels-tab').setAttribute('aria-pressed', String(!inboxOpen && !packsOpen && !iconsOpen));
     $('submissions-tab').setAttribute('aria-pressed', String(inboxOpen));
     $('packs-tab')?.setAttribute('aria-pressed', String(packsOpen));
     $('save').hidden = inboxOpen;

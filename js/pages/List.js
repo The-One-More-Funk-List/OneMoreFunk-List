@@ -1,3 +1,4 @@
+import { iconKey, loadIcons } from '../avatars.js';
 import { store } from "../main.js";
 import { embed } from "../util.js";
 import { score } from "../score.js";
@@ -70,7 +71,8 @@ export default {
         <select aria-label="Filter records" v-model="filter"><option>All records</option><option>Completions</option><option>Progress</option></select>
     </div>
     <div class="run" v-for="r in runs">
-        <span class="avatar" :class="{partial:r.percent < 100}" aria-hidden="true"></span>
+        <img v-if="iconFor(r.user)" class="player-icon" :src="iconFor(r.user)" alt="">
+        <span v-else class="avatar" :class="{partial:r.percent < 100}" aria-hidden="true"></span>
         <div><a :href="r.link || undefined" target="_blank" rel="noopener">{{r.user}}</a> <small v-if="r.verified">Verifier</small>
         <small v-if="r.mobile">Mobile</small> <small v-if="r.hz">{{r.hz}}Hz</small></div>
         <progress :value="r.percent" max="100" :aria-label="r.user" :class="{partial:r.percent < 100}"></progress>
@@ -124,7 +126,7 @@ export default {
     data: () => ({
         list: [],
         editors: [],
-        loading: true,
+        loading: true, icons: new Map(),
         selected: 0, playing:false, full:false, fillWindow:false, copied:false, filter:'All records',
         searchQuery: "",
         toggledShowcase: false,
@@ -173,6 +175,7 @@ export default {
         document.removeEventListener('keydown', this.exitWindow);
     },
     async mounted() {
+        loadIcons().then(icons => { this.icons = icons; });
         document.addEventListener('keydown', this.exitWindow);
         // Hide loading spinner
         this.list = await fetchList();
@@ -199,6 +202,7 @@ export default {
         this.loading = false;
     },
     methods: {
+        iconFor(name) { return this.icons.get(iconKey(name)); },
         difficulty(level) {
             return ['Medium','Hard','Insane','Extreme'].includes(level?.difficulty) ? level.difficulty : 'Easy';
         },
