@@ -103,7 +103,7 @@ export default {
             }
 
             ctx.clearRect(0, 0, 960, 720);
-            ctx.strokeStyle = '#624b82';
+            ctx.strokeStyle = '#464d54';
             ctx.lineWidth = 2;
             for (const fraction of [.25, .5, .75, 1]) {
                 polygon(players.map(() => radius * fraction));
@@ -116,22 +116,22 @@ export default {
                 ctx.stroke();
                 const [px, py] = point(index, radius + 44);
                 ctx.font = 'bold 29px system-ui';
-                ctx.fillStyle = '#f3e9ff';
+                ctx.fillStyle = '#fafafa';
                 ctx.textAlign = 'center';
                 ctx.fillText(player.user, px, py, 225);
                 ctx.font = '26px system-ui';
-                ctx.fillStyle = '#d4afff';
+                ctx.fillStyle = '#b4fa15';
                 ctx.fillText(this.formatValue(player), px, py + 31);
             });
 
             const distances = players.map((player) => radius * Math.max(0, player[this.metric]) / Math.max(1, this.chartMax));
             polygon(distances);
-            ctx.fillStyle = '#b47bff48';
-            ctx.strokeStyle = '#d4afff';
+            ctx.fillStyle = '#b4fa1538';
+            ctx.strokeStyle = '#b4fa15';
             ctx.lineWidth = 4;
             ctx.fill();
             ctx.stroke();
-            ctx.fillStyle = '#e4c8ff';
+            ctx.fillStyle = '#d7ff8a';
             distances.forEach((distance, index) => {
                 ctx.beginPath();
                 ctx.arc(...point(index, distance), 6, 0, Math.PI * 2);
