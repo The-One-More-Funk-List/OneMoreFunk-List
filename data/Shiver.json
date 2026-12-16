@@ -2,7 +2,9 @@
     "id": 56210242,
     "name": "Shiver",
     "author": "SpKale",
-    "creators": ["SpKale"],
+    "creators": [
+        "SpKale"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/KOm4M8ic8nk",
     "percentToQualify": "70",
@@ -18,6 +20,11 @@
         {
             "user": "Boo_79",
             "percent": 100
+        },
+        {
+            "user": "JJAura",
+            "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Easy"
 }
