@@ -24,8 +24,8 @@ export default {
         <main v-else class="page-list">
             <div class="list-container level-browser">
                 <div class="level-search" v-if="list?.length" role="search">
-                    <label for="level-search">Search levels</label>
-                    <input id="level-search" type="search" v-model="searchQuery" placeholder="Enter a level name" autocomplete="off">
+                    <div class="section-title"><h2>Demon List</h2><small>{{ list.length }} levels</small></div>
+                    <input id="level-search" type="search" v-model="searchQuery" aria-label="Search levels" placeholder="Search levels…" autocomplete="off">
                 </div>
                 <div class="level-results" ref="levelResults">
                     <p v-if="searchQuery.trim() && !visibleLevels.length" class="no-results" role="status">No matching levels.</p>
@@ -36,8 +36,12 @@ export default {
                                 <p v-else class="type-label-lg">Legacy</p>
                             </td>
                             <td class="level" :class="{ 'active': selected == i, 'error': !level }">
-                                <button @click="selected = i; toggledShowcase = false">
-                                    <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
+                                <button @click="selected = i; toggledShowcase = false; playing = false; filter = 'All records'; copied = false">
+                                    <svg class="demon" viewBox="0 0 32 32" aria-hidden="true" :style="{color:colors[i%colors.length]}">
+<path fill="currentColor" stroke="#030405" stroke-width="2" d="M2 2L10 8H22L30 2V14L28 18V26L23 30H9L4 26V18L2 14Z"/>
+<path fill="#101114" d="M5 11L15 16V19H9L5 16ZM27 11L17 16V19H23L27 16ZM8 21H24V27H8Z"/>
+<path fill="white" d="M8 14L13 17H8ZM24 14L19 17H24ZM10 22H14L12 25ZM18 22H22L20 25ZM14 26L16 23L18 26Z"/></svg>
+<span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                                 </button>
                             </td>
                         </tr>
@@ -46,50 +50,37 @@ export default {
             </div>
             <div class="level-container">
                 <div class="level" v-if="level">
-                    <h1>{{ level.name }}</h1>
-                    <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
-                    <button v-if="level.showcase" type="button" @click="toggledShowcase = !toggledShowcase">
-                        {{ toggledShowcase ? 'Show verification' : 'Show showcase' }}
-                    </button>
-                    <iframe class="video" id="videoframe" :src="video" frameborder="0"></iframe>
-                    <ul class="stats">
-                        <li>
-                            <div class="type-title-sm">Points when completed</div>
-                            <p>{{ score(selected + 1, 100, level.percentToQualify) }}</p>
-                        </li>
-                        <li>
-                            <div class="type-title-sm">ID</div>
-                            <p>{{ level.id }}</p>
-                        </li>
-                        <li>
-                            <div class="type-title-sm">Password</div>
-                            <p>{{ level.password || 'Free to Copy' }}</p>
-                        </li>
-                        <li>
-                            <div class="type-title-sm">Handcam</div>
-                            <p>{{ level.handcam || 'Not Needed' }}</p>
-                        </li>
-                    </ul>
-                    <h2>Records</h2>
-                    <p v-if="selected + 1 <= 75"><strong>{{ level.percentToQualify }}%</strong> or better to qualify</p>
-                    <p v-else-if="selected +1 <= 150"><strong>100%</strong> or better to qualify</p>
-                    <p v-else>This level does not accept new records.</p>
-                    <table class="records">
-                        <tr v-for="record in level.records" class="record">
-                            <td class="percent">
-                                <p>{{ record.percent }}%</p>
-                            </td>
-                            <td class="user">
-                                <a :href="record.link" target="_blank" class="type-label-lg">{{ record.user }}</a>
-                            </td>
-                            <td class="mobile">
-                                <img v-if="record.mobile" :src="\`/assets/phone-landscape\${store.dark ? '-dark' : ''}.svg\`" alt="Mobile">
-                            </td>
-                            <td class="hz">
-                                <p>{{ record.hz }}Hz</p>
-                            </td>
-                        </tr>
-                    </table>
+                    <section class="feature">
+    <iframe v-if="playing" class="video" title="Level video" :src="video + '?autoplay=1'" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <button v-else class="poster" @click="playing = true" :aria-label="'Play ' + level.name">
+        <img v-if="video.split('/').pop()" :src="'https://i.ytimg.com/vi/' + video.split('/').pop() + '/hqdefault.jpg'" alt="" :key="video" @error="$event.target.hidden = true">
+        <span class="caption"><b class="display">#{{selected+1}}</b><h1>{{level.name}}</h1><em class="display">by {{level.author}}</em></span>
+        <span class="play" aria-hidden="true">▶</span>
+    </button>
+    <div class="metrics">
+        <div>Completion points<strong>{{score(selected+1,100,level.percentToQualify)}}</strong></div>
+        <div>To qualify<strong>{{selected < 75 ? level.percentToQualify + '%' : selected < 150 ? '100%' : 'Closed'}}</strong></div>
+        <button @click="copyId" :aria-label="'Copy level ID ' + level.id">Level ID<strong>{{copied ? 'Copied!' : level.id}} ⧉</strong></button>
+    </div>
+</section>
+<section class="runs">
+    <div class="section-title"><h2>Records <small>{{runs.length}}</small></h2>
+        <select aria-label="Filter records" v-model="filter"><option>All records</option><option>Completions</option><option>Progress</option></select>
+    </div>
+    <div class="run" v-for="r in runs">
+        <span class="avatar" :class="{partial:r.percent < 100}" aria-hidden="true"></span>
+        <div><a :href="r.link || undefined" target="_blank" rel="noopener">{{r.user}}</a> <small v-if="r.verified">Verifier</small>
+        <small v-if="r.mobile">Mobile</small> <small v-if="r.hz">{{r.hz}}Hz</small></div>
+        <progress :value="r.percent" max="100" :aria-label="r.user" :class="{partial:r.percent < 100}"></progress>
+        <b>{{r.percent}}%</b>
+    </div>
+    <p v-if="!runs.length">No matching records.</p>
+</section>
+<details class="credits"><summary>Level details &amp; credits</summary>
+    <LevelAuthors :author="level.author" :creators="level.creators" :verifier="level.verifier"></LevelAuthors>
+    <p>Password · {{level.password || 'Free to Copy'}} &nbsp; Handcam · {{level.handcam || 'Not Needed'}}</p>
+    <button v-if="level.showcase" @click="toggledShowcase = !toggledShowcase; playing = true">{{toggledShowcase ? 'Show verification' : 'Show showcase'}}</button>
+</details>
                 </div>
                 <div v-else class="level" style="height: 100%; justify-content: center; align-items: center;">
                     <p>{{ list?.length === 0 ? 'No levels are currently listed.' : '(ノಠ益ಠ)ノ彡┻━┻' }}</p>
@@ -132,7 +123,8 @@ export default {
         list: [],
         editors: [],
         loading: true,
-        selected: 0,
+        selected: 0, playing:false, copied:false, filter:'All records',
+        colors:['#ff3636','#be53ff','#ff6529','#409bff','#aeb8cb','#22eee3','#fae221','#d266ff','#23adff','#ffae14'],
         searchQuery: "",
         toggledShowcase: false,
         errors: [],
@@ -140,6 +132,16 @@ export default {
         store
     }),
     computed: {
+        runs() {
+            const {verifier,verification,records=[]} = this.level;
+            const rows = records.slice();
+            if (verifier) {
+                const index = rows.findIndex(r=>r.user===verifier && +r.percent===100);
+                const existing = index < 0 ? {} : rows.splice(index,1)[0];
+                rows.unshift({...existing,user:verifier,link:verification || existing.link,percent:100,verified:true});
+            }
+            return rows.filter(r=>this.filter==='All records'||(this.filter==='Completions' ? +r.percent===100 : +r.percent<100));
+        },
         visibleLevels() {
             const query = this.searchQuery.trim().toLowerCase();
             return (this.list ?? [])
@@ -151,13 +153,13 @@ export default {
         },
         video() {
             if (!this.level.showcase) {
-                return embed(this.level.verification);
+                return embed(this.level.verification || "");
             }
 
             return embed(
                 this.toggledShowcase
                     ? this.level.showcase
-                    : this.level.verification
+                    : this.level.verification || ""
             );
         },
     },
@@ -192,6 +194,13 @@ export default {
         this.loading = false;
     },
     methods: {
+        async copyId() {
+            const id=this.level.id;
+            try { await navigator.clipboard.writeText(String(id)); }
+            catch { window.prompt('Copy level ID',String(id)); return; }
+            if(this.level.id===id) this.copied=true;
+            setTimeout(()=>this.copied=false,1500);
+        },
         embed,
         score,
     },
