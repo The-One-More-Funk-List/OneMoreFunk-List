@@ -35,17 +35,17 @@
         <style>
             :root, main.dark {
                 color-scheme: dark;
-                --color-background: #120e1e;
-                --color-on-background: #f4edff;
-                --color-background-hover: #2a2140;
+                --color-background: #090a0c;
+                --color-on-background: #f7f8fa;
+                --color-background-hover: #23291b;
                 --color-on-background-hover: #fff;
-                --color-primary: #8d61f2;
-                --color-on-primary: #170c2a;
-                --surface: #1b152b;
-                --line: #392d50;
-                --muted: #b9a9ce;
-                --accent: #c4a4ff;
-                --shadow: 0 14px 38px #09061042;
+                --color-primary: #b4fa15;
+                --color-on-primary: #101304;
+                --surface: #111316;
+                --line: #34383e;
+                --muted: #b0b6c0;
+                --accent: #b4fa15;
+                --shadow: 0 14px 38px #00000030;
             }
 
             html, body { height: auto; }
@@ -59,9 +59,9 @@
                 gap: .7rem 2rem;
                 height: auto;
                 padding: .85rem max(1rem, calc((100vw - 92rem) / 2));
-                background: #171023;
-                color: #f8f3ff;
-                border-bottom: 1px solid #493468;
+                background: #0d0e10;
+                color: #fafafa;
+                border-bottom: 1px solid #303439;
             }
 
             header .logo {
@@ -90,11 +90,11 @@
                 padding: .7rem .8rem;
                 border: 0;
                 border-radius: .65rem;
-                color: #d8c9ed;
+                color: #dce0e5;
             }
             .nav .nav__tab .type-label-lg { font-size: .875rem; }
             .nav .nav__tab:hover, .nav .nav__tab.router-link-active {
-                background: #35234d;
+                background: #202328;
                 color: #fff;
             }
 
@@ -106,11 +106,11 @@
                 align-items: start;
                 gap: 1.2rem;
                 padding: clamp(1rem, 3vw, 2.4rem) max(1rem, calc((100vw - 92rem) / 2));
-                background-image: radial-gradient(ellipse at 70% 0%, #a776ff20, transparent 62%);
+                background-image: radial-gradient(ellipse at 70% 0%, #8996aa0b, transparent 62%);
             }
             main > div, .page-leaderboard > div { min-width: 0; overflow: visible; }
             main .spinner { grid-column: 1 / -1; min-height: 55vh; }
-            :focus-visible { outline: 3px solid #b98aff; outline-offset: 2px; }
+            :focus-visible { outline: 3px solid #b4fa15; outline-offset: 2px; }
 
             .page-list {
                 grid-template-columns: minmax(12rem, 1.1fr) minmax(0, 2.55fr) minmax(13rem, 1.12fr);
@@ -129,7 +129,7 @@
 
             .page-list .level-container {
                 border-top: 3px solid var(--accent);
-                background-image: linear-gradient(145deg, #a776ff12, transparent 16rem);
+                background-image: linear-gradient(145deg, #ffffff05, transparent 16rem);
             }
             .page-list .level-container .level { max-width: none; padding: 0; gap: 1.15rem; }
             main h1 { font-size: clamp(1.9rem, 4vw, 3.2rem); line-height: 1.1; overflow-wrap: anywhere; }
@@ -141,7 +141,7 @@
             .page-list .level-container .level .video {
                 width: 100%;
                 border-radius: .9rem;
-                background: #171023;
+                background: #0d0e10;
             }
 
             .page-list .list-container {
@@ -257,8 +257,8 @@
             .nav .nav__actions .nav__cta {
                 margin-left: 0;
                 padding: .65rem .8rem;
-                background: #d8bdff;
-                color: #271445;
+                background: #b4fa15;
+                color: #101304;
                 box-shadow: none;
                 font-size: .875rem;
                 white-space: nowrap;
@@ -318,19 +318,94 @@
             .stats-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin-top: 1rem; }
             .stats-controls button { background: var(--color-background-hover); color: var(--color-on-background); border: 1px solid var(--line); border-radius: .6rem; padding: .5rem .75rem; cursor: pointer; }
             .stats-controls[role="group"] { justify-content: flex-start; margin-block: 0 1rem; }
-            .stats-controls button[aria-pressed="true"] { background: var(--accent); color: #241337; border-color: var(--accent); font-weight: 700; }
+            .stats-controls button[aria-pressed="true"] { background: var(--accent); color: #101304; border-color: var(--accent); font-weight: 700; }
             .stats-controls button:disabled { opacity: .5; cursor: default; }
             @media (max-width: 44rem) { .stats-layout { grid-template-columns: minmax(0, 1fr); } }
-        </style>
+        
+body {background-color:#090a0c;accent-color:#b4fa15}
+header .brand-mark {display:inline-block;flex:none;width:2rem;height:2rem;font-size:0;border-radius:2px;transform:rotate(-16deg);background:linear-gradient(#101205 0 0) 22% 24%/21% 22%,linear-gradient(#101205 0 0) 78% 24%/21% 22%,linear-gradient(#101205 0 0) center 74%/68% 19%,linear-gradient(#101205 0 0) center 88%/24% 16%,#b4fa15;background-repeat:no-repeat}
+header a:has(.brand-mark),header .logo,h1,h2,.display {font-family:"Exo 2",Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:-.035em}
+header a:has(.brand-mark),header .logo {color:#fafafa;font-size:1.55rem;gap:.85rem}
+button,a,input,select {transition:background-color .15s,border-color .15s,color .15s}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible {outline:2px solid #b4fa15;outline-offset:2px}
+
+header.dark {gap:.6rem 1.6rem}
+header .nav {flex-wrap:wrap;align-items:center}
+.nav .nav__tab {border-radius:0;padding:.65rem}
+.nav .nav__tab.router-link-active {background:none;box-shadow:inset 0 -3px var(--accent)}
+.nav .nav__actions .nav__cta {font-weight:700}
+@media(max-width:68rem){header .nav {flex-basis:100%}}
+.page-list {grid-template-columns:minmax(16rem,30%) minmax(0,1fr)}
+.page-list .meta-container {grid-column:1/-1}
+.page-list .meta .editors {flex-direction:row;flex-wrap:wrap}
+.page-list .level-container {padding:0;background:none;border:none;box-shadow:none}
+.page-list .list-container.level-browser,.feature,.runs,.credits {border:1px solid #42454c;border-radius:.85rem;background:var(--surface);padding:clamp(.85rem,1.6vw,1.35rem)}
+.section-title {display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.7rem}
+main h2 {font-size:clamp(1.35rem,2vw,1.85rem)}
+small {color:var(--muted);font:500 .82rem "Lexend Deca",sans-serif;letter-spacing:0}
+.page-list .level-search input {background:#1b1e22;color:white}
+.page-list .level-results {max-height:clamp(22rem,67vh,46rem);scrollbar-color:#636972 transparent}
+.page-list .list {border-collapse:collapse}
+.page-list .list tr+tr {border-top:1px solid var(--line)}
+.page-list .list .rank {padding:0 .25rem 0 .6rem;color:#c1c6d1}
+.page-list .list tr:has(.active) {background:linear-gradient(100deg,#344511,#202a13);box-shadow:inset 4px 0 var(--accent)}
+.page-list .list tr:has(.active) .rank {color:var(--accent)}
+.page-list .list .level button {display:flex;align-items:center;gap:.75rem;padding:.8rem .5rem}
+.page-list .list .level.active button {color:white;background:none;box-shadow:none}
+.page-list .list .type-label-lg {font-weight:700;font-size:clamp(.86rem,1.15vw,1.05rem)}
+.demon {width:2rem;flex:none}
+.feature {padding:0;overflow:hidden}
+.page-list .feature button,.credits button {color:inherit;border:0;background:none;cursor:pointer;font:inherit}
+.page-list .feature .poster {position:relative;isolation:isolate;display:flex;width:100%;aspect-ratio:2.45;min-height:14rem;align-items:end;justify-content:space-between;text-align:left;padding:4%;gap:1rem;background:linear-gradient(135deg,#421026,#b32131)}
+.poster img,.poster:after {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.poster:after {content:"";background:linear-gradient(25deg,#050509f5,transparent 80%),linear-gradient(0deg,#0006,transparent);z-index:-1}
+.caption {min-width:0;overflow-wrap:anywhere}
+.caption b {background:var(--accent);color:black;font-size:1.5rem;padding:0 .55rem;display:inline-block;transform:skew(-8deg)}
+.caption h1 {font-size:clamp(2rem,5vw,4.7rem);margin:.3rem 0}
+.caption em {font-size:1.3rem;color:#ddd}
+.play {display:grid;place-items:center;border-radius:50%;border:2px solid white;background:#0009;font-size:1.6rem;width:clamp(3rem,6vw,5rem);aspect-ratio:1;flex:none}
+.poster:hover .play {color:black;background:var(--accent);border-color:var(--accent)}
+.page-list .level-container .level .feature iframe {display:block;aspect-ratio:16/9;height:auto;border-radius:0}
+.metrics {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:1.15rem 0;font-size:clamp(.7rem,1.15vw,1rem);color:#c7ccd6}
+.metrics>* {padding:0 .25rem;overflow-wrap:anywhere}
+.feature .metrics>*+* {border-left:1px solid #42464e}
+.metrics strong {display:block;color:white;font:italic 900 clamp(1rem,2.2vw,2rem) "Exo 2",sans-serif;margin-top:.3rem}
+.metrics>:first-child strong,.metrics button:hover strong,.credits button,.run a[href]:hover {color:var(--accent)}
+.run {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:1rem;border-top:1px solid var(--line);padding:1.2rem 0;font-weight:700;overflow-wrap:anywhere}
+.run:last-child {padding-bottom:.3rem}
+.run small {display:inline-block;border:1px solid #686c72;border-radius:.35rem;padding:.2rem .35rem;font-size:.7rem}
+.run progress {width:100%;height:1rem;accent-color:var(--accent)}
+.run progress.partial {accent-color:#af59ff}
+.avatar {display:grid;place-items:center;color:#22eaff;border:3px solid;border-radius:5px;width:2.25rem;aspect-ratio:1;background:linear-gradient(currentColor 0 0) 24% 30%/20% 25%,linear-gradient(currentColor 0 0) 76% 30%/20% 25%,linear-gradient(currentColor 0 0) center 78%/64% 12%;background-repeat:no-repeat}
+.avatar.partial {color:#b861ff}
+.runs select {padding:.45rem;border:1px solid var(--line);border-radius:.45rem;background:#17191d;color:white;font:inherit;font-size:.85rem}
+.credits summary {cursor:pointer;font-weight:700}
+.credits[open]>*+* {margin-top:1rem}
+.pack-disclosure[open],.pack-disclosure:hover {border-color:#67784c}
+.pack-disclosure summary {padding:.4rem}
+.stats-table tbody tr:hover,.pack-levels li:hover {background:#1b1f23}
+.page-leaderboard .board .user button {overflow-wrap:anywhere}
+@media(max-width:44rem){
+.page-list {grid-template-columns:minmax(0,1fr)}
+.page-list .level-results {max-height:12rem}
+.run {grid-template-columns:auto minmax(0,1fr) auto;gap:.6rem}
+.run progress {grid-row:2;grid-column:2/-1}
+.page-list .feature .poster {min-height:12rem}
+.metrics strong {font-size:.95rem}
+.nav .nav__tab {padding:.45rem}
+.nav .nav__tab .type-label-lg {font-size:.8rem}
+}
+</style>
         <script src="https://unpkg.com/vue@3.2.31/dist/vue.global.js"></script>
         <script src="https://unpkg.com/vue-router@4.0.14/dist/vue-router.global.prod.js"></script>
         <script type="module" src="/js/main.js"></script>
-    </head>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
+</head>
     <body id="app">
         <header class="dark">
             <router-link class="logo" to="/">
                 <span class="brand-mark" aria-hidden="true">OF</span>
-                <span>The OneMoreFunk List</span>
+                <span>OneMoreFunk</span>
             </router-link>
             <nav class="nav" aria-label="Main navigation">
                 <router-link class="nav__tab" to="/">
@@ -354,10 +429,7 @@
                 <div class="nav__actions">
                     <a
                         class="nav__cta type-label-lg"
-                        href="https://docs.google.com/forms/d/e/1FAIpQLSfB6pP4yRGTxNCTHfqrMnVcpedT8zKxEw2hLPZN4E8F9Uc8YA/viewform?usp=dialog"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        >Submit Record</a
+                        href="/submit-record">+ Submit Record</a
                     >
                 </div>
             </nav>
