@@ -1,6 +1,28 @@
 [
     {
         "type": "level-added",
+        "name": "bims level",
+        "to": 32,
+        "date": "2026-12-17T21:16:17.009Z"
+    },
+    {
+        "type": "completion",
+        "user": "Alexmoss27611",
+        "name": "bims level",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-17T21:16:17.009Z"
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "bims level",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-17T21:16:17.009Z"
+    },
+    {
+        "type": "level-added",
         "name": "Ultra Paracosm",
         "to": 51,
         "date": "2026-12-16T21:38:08.232Z"
