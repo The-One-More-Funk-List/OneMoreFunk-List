@@ -1,5 +1,12 @@
 [
     {
+        "type": "level-moved",
+        "name": "Beat Connection",
+        "from": 53,
+        "to": 39,
+        "date": "2026-12-17T21:43:57.084Z"
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "iSpyWithMyLittleEye",
