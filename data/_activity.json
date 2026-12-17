@@ -1,5 +1,13 @@
 [
     {
+        "type": "completion",
+        "user": "JJAura",
+        "name": "iSpyWithMyLittleEye",
+        "percent": 100,
+        "from": 80,
+        "date": "2026-12-17T21:16:29.488Z"
+    },
+    {
         "type": "level-added",
         "name": "bims level",
         "to": 32,
