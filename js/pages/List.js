@@ -1,6 +1,6 @@
 import { iconKey, loadIcons } from '../avatars.js';
 import { store } from "../main.js";
-import { embed } from "../util.js";
+import { embed, medalId } from "../util.js";
 import { score } from "../score.js";
 import { fetchEditors, fetchList } from "../content.js";
 
@@ -56,16 +56,17 @@ export default {
                 <div class="level" v-if="level">
                     <section class="feature">
     <div v-if="playing" ref="player" class="preview-player" :class="{'fill-window': fillWindow}" @fullscreenchange="syncFullscreen">
-        <iframe class="video" title="Level video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen :src="video + '?autoplay=1&fs=1&playsinline=1'"></iframe>
+        <iframe class="video" title="Level video" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen :src="video + (isMedal ? '?autoplay=1' : '?autoplay=1&fs=1&playsinline=1')"></iframe>
         <button type="button" class="expand-video" @click="toggleFullscreen">
             <span aria-hidden="true">⛶</span>{{ full || fillWindow ? 'Exit fullscreen' : 'Fullscreen' }}
         </button>
     </div>
-    <button v-else class="poster" @click="playing = true" :aria-label="'Play ' + level.name">
-        <img v-if="video.split('/').pop()" :src="'https://i.ytimg.com/vi/' + video.split('/').pop() + '/hqdefault.jpg'" alt="" :key="video" @error="$event.target.hidden = true">
+    <button v-else class="poster" :class="{'medal-poster':isMedal}" @click="playing = true" :aria-label="'Play ' + level.name">
+        <img v-if="!isMedal && video.split('/').pop()" :src="'https://i.ytimg.com/vi/' + video.split('/').pop() + '/hqdefault.jpg'" alt="" :key="video" @error="$event.target.hidden = true">
         <span class="caption"><b class="display">#{{selected+1}}</b><h1>{{level.name}}</h1><em class="display">by {{level.author}}</em></span>
         <span class="play" aria-hidden="true">▶</span>
     </button>
+    <a v-if="isMedal" class="medal-link" :href="sourceVideo" target="_blank" rel="noopener noreferrer">Watch on Medal ↗</a>
     <div class="metrics">
         <div>{{challenge ? 'Challenge points' : 'Demon points'}}<strong>{{score(selected+1,100,level.percentToQualify)}}</strong></div>
         <div>To qualify<strong>{{selected < 75 ? level.percentToQualify + '%' : selected < 150 ? '100%' : 'Closed'}}</strong></div>
@@ -159,17 +160,11 @@ export default {
         level() {
             return this.list?.[this.selected]?.[0];
         },
-        video() {
-            if (!this.level.showcase) {
-                return embed(this.level.verification || "");
-            }
-
-            return embed(
-                this.toggledShowcase
-                    ? this.level.showcase
-                    : this.level.verification || ""
-            );
+        sourceVideo() {
+            return (this.toggledShowcase && this.level.showcase) || this.level.verification || '';
         },
+        isMedal() { return Boolean(medalId(this.sourceVideo)); },
+        video() { return embed(this.sourceVideo); },
     },
     watch: {
         searchQuery() {

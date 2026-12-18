@@ -6,8 +6,8 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; form-action 'none'; base-uri 'none'">
     <title>Submit a record · The OneMoreFunk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="/css/pages/editor.css?v=lime1">
-    <script type="module" src="/js/submit-record.js?v=challenges1"></script>
+    <link rel="stylesheet" href="/css/pages/editor.css?v=records2">
+    <script type="module" src="/js/submit-record.js?v=records2"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
     <script defer src="/js/maintenance.js"></script>
 </head>
@@ -15,6 +15,7 @@
     <header><a href="/"><span class="brand-mark" aria-hidden="true">OF</span>OneMoreFunk</a></header>
     <main>
         <h1>Submit a record</h1>
+        <p id="record-notice" role="status" hidden></p>
         <form id="connect">
             <p>Send your run to the list editors for review.</p>
             <label>Player name <input name="player" maxlength="80" required></label>

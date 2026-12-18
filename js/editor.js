@@ -1,7 +1,7 @@
 import { parseIcons, makeIcon } from './avatars.js';
 import { fetchList } from './content.js';
 import { collectActivity, collectPositionActivity } from './activity.js?v=positions';
-import { getYoutubeIdFromUrl } from './util.js';
+import { getYoutubeIdFromUrl, medalId } from './util.js';
 
 const repo = '/repos/The-One-More-Funk-List/OneMoreFunk-List';
 const branch = 'main';
@@ -345,8 +345,8 @@ function stageLevel() {
             if (!Number.isSafeInteger(input.valueAsNumber)) throw new Error('Enter a valid level ID.');
             updated[key] = input.valueAsNumber;
         } else if (key === 'verification' || key === 'showcase') {
-            if (value !== level[key] && !isYouTubeVideo(value)) {
-                throw new Error('Enter a YouTube URL for the ' + key + ' video.');
+            if (value !== level[key] && !isYouTubeVideo(value) && !medalId(value)) {
+                throw new Error('Enter a YouTube video or Medal clip URL for the ' + key + ' video.');
             }
             updated[key] = value;
         } else {

@@ -3,8 +3,27 @@ const status = document.querySelector('#status');
 const submit = form.querySelector('button');
 const field = (name) => form.elements.namedItem(name);
 
+const notice = document.getElementById('record-notice');
+let paused = false, sending = false;
+async function checkAvailability() {
+    if (document.hidden) return;
+    try {
+        const response = await fetch('/api/maintenance', {cache:'no-store'});
+        if (!response.ok) return;
+        paused = (await response.json()).maintenance === true;
+        notice.hidden = !paused;
+        notice.textContent = paused ? 'Maintenance is on. You can preview this form, but submissions are paused.' : '';
+        submit.disabled = paused || sending;
+    } catch { /* The server checks availability again on submit. */ }
+}
+checkAvailability();
+document.addEventListener('visibilitychange', checkAvailability);
+setInterval(checkAvailability, 30000);
+
 form.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (paused || sending) return;
+    sending = true;
     submit.disabled = true;
     status.textContent = 'Sending your record…';
     const payload = {
@@ -22,8 +41,8 @@ form.addEventListener('submit', async (event) => {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error);
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.id) throw new Error(result.error || 'Could not confirm the submission. Your entries have been kept.');
         const current = category.value;
         form.reset();
         category.value = current;
@@ -31,7 +50,8 @@ form.addEventListener('submit', async (event) => {
     } catch (error) {
         status.textContent = error.message || 'The record could not be sent. Try again.';
     } finally {
-        submit.disabled = false;
+        sending = false;
+        submit.disabled = paused;
     }
 });
 

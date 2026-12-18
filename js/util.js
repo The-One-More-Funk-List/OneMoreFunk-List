@@ -5,7 +5,18 @@ export function getYoutubeIdFromUrl(url) {
     )?.[1] ?? '';
 }
 
+export function medalId(value) {
+    try {
+        const url = new URL(value);
+        if (!['https:', 'http:'].includes(url.protocol) || !/^(?:www\.)?medal\.tv$/i.test(url.hostname) ||
+            url.username || url.password || url.port) return '';
+        return url.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:(?:games|users|u)\/[^/]+\/)?clips?\/([a-z0-9_-]+)(?:\/embed)?\/?$/i)?.[1] || '';
+    } catch { return ''; }
+}
+
 export function embed(video) {
+    const id = medalId(video);
+    if (id) return 'https://medal.tv/clip/' + id;
     return `https://www.youtube.com/embed/${getYoutubeIdFromUrl(video)}`;
 }
 
