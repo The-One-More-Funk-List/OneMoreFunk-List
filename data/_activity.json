@@ -1,5 +1,21 @@
 [
     {
+        "type": "level-added",
+        "name": "Najimi",
+        "to": 1,
+        "date": "2026-12-18T20:42:48.562Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "Najimi",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-18T20:42:48.562Z",
+        "challenge": true
+    },
+    {
         "type": "completion",
         "user": "JJAura",
         "name": "Xstep v2",
