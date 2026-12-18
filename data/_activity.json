@@ -1,5 +1,13 @@
 [
     {
+        "type": "completion",
+        "user": "JJAura",
+        "name": "Xstep v2",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-18T16:39:40.049Z"
+    },
+    {
         "type": "level-moved",
         "name": "Beat Connection",
         "from": 53,

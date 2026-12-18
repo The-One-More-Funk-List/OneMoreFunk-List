@@ -2,7 +2,9 @@
     "id": 341613,
     "name": "Xstep v2",
     "author": "IIINePtunEIII",
-    "creators": ["IIINePtunEIII"],
+    "creators": [
+        "IIINePtunEIII"
+    ],
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/K9rBb0HVvMg",
     "percentToQualify": "80",
@@ -14,6 +16,11 @@
         {
             "user": "MatthewQ",
             "percent": 100
+        },
+        {
+            "user": "JJAura",
+            "percent": 100
         }
-    ]
+    ],
+    "difficulty": "Easy"
 }
