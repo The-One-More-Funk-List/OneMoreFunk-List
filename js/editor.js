@@ -492,6 +492,7 @@ function showMaintenance(value) {
         'The site is public. This switch takes effect immediately without saving to GitHub.';
 }
 async function refreshMaintenance() {
+    if (!useLogin || workspace.hidden || !token) return;
     maintenancePanel.hidden = false;
     maintenanceSwitch.disabled = true;
     try {
@@ -516,7 +517,6 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function loadWorkspace() {
-    if (useLogin) await refreshMaintenance();
     head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
     order = await readJson('_list.json', head);
     if (!Array.isArray(order) ||
@@ -552,6 +552,7 @@ async function loadWorkspace() {
     setDirty(false);
     connect.hidden = true;
     workspace.hidden = false;
+    if (useLogin) void refreshMaintenance();
     status(useLogin ? 'Signed in.' : 'Connected to GitHub.');
     if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin && !$('packs-tab');
     if ($('submissions-tab')) $('submissions-tab').hidden = !useLogin;

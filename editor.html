@@ -7,7 +7,7 @@
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/pages/editor.css?v=maintenance1">
-    <script type="module" src="js/editor.js?v=maintenance1"></script>
+    <script type="module" src="js/editor.js?v=maintenance2"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
     <link rel="stylesheet" href="/css/demons.css">
 </head>
@@ -32,13 +32,13 @@
             <button class="primary">Connect to GitHub</button>
         </form>
         <p id="status" role="status"></p>
-        <div id="maintenance-panel" hidden>
-            <div><strong>Maintenance mode</strong>
-                <p id="maintenance-note" role="status">Checking site status…</p>
-            </div>
-            <button id="maintenance-toggle" type="button" role="switch" aria-label="Maintenance mode" aria-checked="false" aria-describedby="maintenance-note" disabled>Checking…</button>
-        </div>
         <section id="workspace" hidden>
+            <div id="maintenance-panel" hidden>
+                <div><strong>Maintenance mode</strong>
+                    <p id="maintenance-note" role="status">Checking site status…</p>
+                </div>
+                <button id="maintenance-toggle" type="button" role="switch" aria-label="Maintenance mode" aria-checked="false" aria-describedby="maintenance-note" disabled>Checking…</button>
+            </div>
             <div class="toolbar workspace-toolbar">
                 <p id="change-state" role="status">All changes saved</p>
                 <div class="actions">
