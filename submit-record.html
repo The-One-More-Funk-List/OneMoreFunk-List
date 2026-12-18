@@ -7,7 +7,7 @@
     <title>Submit a record · The OneMoreFunk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="/css/pages/editor.css?v=lime1">
-    <script type="module" src="/js/submit-record.js"></script>
+    <script type="module" src="/js/submit-record.js?v=challenges1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
     <script defer src="/js/maintenance.js"></script>
 </head>
@@ -18,6 +18,10 @@
         <form id="connect">
             <p>Send your run to the list editors for review.</p>
             <label>Player name <input name="player" maxlength="80" required></label>
+            <fieldset class="submission-list"><legend>List</legend>
+                <label><input type="radio" name="category" value="demons" checked> Demons</label>
+                <label><input type="radio" name="category" value="challenges"> Challenges</label>
+            </fieldset>
             <label>Level name <input name="level" list="submission-levels" maxlength="120" required></label>
             <datalist id="submission-levels"></datalist>
             <label>Completion (%) <input name="percent" type="number" min="1" max="100" required></label>

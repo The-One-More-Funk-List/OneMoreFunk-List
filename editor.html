@@ -7,7 +7,7 @@
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/pages/editor.css?v=maintenance1">
-    <script type="module" src="js/editor.js?v=devview1"></script>
+    <script type="module" src="js/editor.js?v=challenges1"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
     <link rel="stylesheet" href="/css/demons.css">
 </head>
@@ -35,7 +35,7 @@
         <section id="workspace" hidden>
             <div id="maintenance-panel" hidden>
                 <div><strong>Maintenance mode</strong>
-                    <a href="/#/" target="_blank" rel="noopener">View website ↗</a>
+                    <a id="view-site" href="/#/" target="_blank" rel="noopener">View website ↗</a>
                     <p id="maintenance-note" role="status">Checking site status…</p>
                 </div>
                 <button id="maintenance-toggle" type="button" role="switch" aria-label="Maintenance mode" aria-checked="false" aria-describedby="maintenance-note" disabled>Checking…</button>
@@ -48,7 +48,8 @@
                 </div>
             </div>
             <nav id="editor-navigation" class="editor-navigation" aria-label="Editor workspace" hidden>
-                <button id="levels-tab" type="button" aria-controls="level-workspace" aria-pressed="true">Levels</button>
+                <button id="levels-tab" type="button" aria-controls="level-workspace" aria-pressed="true">Demons</button>
+                <button id="challenges-tab" type="button" aria-controls="level-workspace" aria-pressed="false">Challenges</button>
                 <button id="packs-tab" type="button" aria-controls="pack-workspace" aria-pressed="false">Packs</button>
                 <button id="icons-tab" type="button" aria-controls="icon-workspace" aria-pressed="false">Player Icons</button>
                 <button id="submissions-tab" type="button" aria-controls="submission-inbox" aria-pressed="false">Incoming Records</button>
@@ -107,7 +108,7 @@
             <div id="level-workspace" class="editor-layout">
                 <aside>
                     <div class="toolbar">
-                        <h2>Level rankings</h2>
+                        <h2 id="ranking-title">Demon rankings</h2>
                         <button id="new-level" type="button">Add level</button>
                     </div>
                     <label>Search levels <input id="level-search" type="search" placeholder="Level name or rank" autocomplete="off"></label>

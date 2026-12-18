@@ -4,8 +4,11 @@ const pageSize = 6;
 const pointsFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
 
 export default {
+    props: { challenge: Boolean },
     data: () => ({ players: [], pageSize, page: 0, metric: 'demonsBeaten', loading: true, error: false, incomplete: false }),
     computed: {
+        countLabel() { return this.challenge ? 'Challenges completed' : 'Demons beaten'; },
+        pointsLabel() { return this.challenge ? 'Challenge points' : 'Demon points'; },
         rankedPlayers() {
             const metric = this.metric;
             return [...this.players].sort((a, b) => b[metric] - a[metric] || a.user.localeCompare(b.user));
@@ -27,19 +30,19 @@ export default {
         <main class="page-stats">
             <section class="packs-panel" aria-labelledby="stats-title">
                 <h1 id="stats-title">Stats</h1>
+                <div class="stats-controls" role="group" aria-label="Chart metric">
+                        <button type="button" :aria-pressed="!showingPoints" :class="{ selected: !showingPoints }" @click="setMetric('demonsBeaten')">{{countLabel}}</button>
+                        <button type="button" :aria-pressed="showingPoints" :class="{ selected: showingPoints }" @click="setMetric('total')">{{pointsLabel}}</button>
+                    </div>
                 <p v-if="loading" role="status">Loading player stats…</p>
                 <p v-else-if="error" role="status">Could not load player stats. Try refreshing.</p>
-                <p v-else-if="!players.length">No player stats available yet.</p>
+                <p v-else-if="!players.length">{{ challenge ? 'No challenge records yet.' : 'No player stats available yet.' }}</p>
                 <template v-else>
                     <p v-if="incomplete" role="status">Some data could not load. Stats may be incomplete.</p>
-                    <div class="stats-controls" role="group" aria-label="Chart metric">
-                        <button type="button" :aria-pressed="!showingPoints" :class="{ selected: !showingPoints }" @click="setMetric('demonsBeaten')">Demons beaten</button>
-                        <button type="button" :aria-pressed="showingPoints" :class="{ selected: showingPoints }" @click="setMetric('total')">Points</button>
-                    </div>
-                    <h2>{{ showingPoints ? 'Points' : 'Demons beaten' }}</h2>
+                    <h2>{{ showingPoints ? pointsLabel : countLabel }}</h2>
                     <div class="stats-layout">
                         <canvas v-if="visiblePlayers.length >= 3" ref="radar" width="960" height="720" role="img"
-                            :aria-label="'Radar chart of ' + (showingPoints ? 'leaderboard points' : 'demons beaten') + '. Exact values are in the table.'"></canvas>
+                            :aria-label="'Radar chart of ' + (showingPoints ? pointsLabel : countLabel) + '. Exact values are in the table.'"></canvas>
                         <table class="stats-table">
                             <thead><tr><th scope="col">Player</th><th scope="col">{{ showingPoints ? 'Points' : 'Beaten / Listed' }}</th></tr></thead>
                             <tbody>
@@ -61,7 +64,7 @@ export default {
     `,
     async mounted() {
         try {
-            const [players, errors] = await fetchLeaderboard();
+            const [players, errors] = await fetchLeaderboard(this.challenge);
             this.players = players;
             this.incomplete = errors.length > 0;
             this.error = this.incomplete && !players.length;
@@ -90,7 +93,8 @@ export default {
             const x = 480;
             const y = 360;
             const radius = 238;
-            const angle = (index) => index * Math.PI * 2 / players.length - Math.PI / 2;
+            const axes = Math.max(3, players.length);
+            const angle = (index) => index * Math.PI * 2 / axes - Math.PI / 2;
             const point = (index, distance) => [x + Math.cos(angle(index)) * distance, y + Math.sin(angle(index)) * distance];
             function polygon(distances) {
                 ctx.beginPath();
@@ -106,7 +110,7 @@ export default {
             ctx.strokeStyle = '#464d54';
             ctx.lineWidth = 2;
             for (const fraction of [.25, .5, .75, 1]) {
-                polygon(players.map(() => radius * fraction));
+                polygon(Array(axes).fill(radius * fraction));
                 ctx.stroke();
             }
             players.forEach((player, index) => {
@@ -125,7 +129,7 @@ export default {
             });
 
             const distances = players.map((player) => radius * Math.max(0, player[this.metric]) / Math.max(1, this.chartMax));
-            polygon(distances);
+            polygon(distances.concat(Array(axes - players.length).fill(0)));
             ctx.fillStyle = '#b4fa1538';
             ctx.strokeStyle = '#b4fa15';
             ctx.lineWidth = 4;

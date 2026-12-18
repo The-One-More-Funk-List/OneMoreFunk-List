@@ -5,6 +5,7 @@ import { localize } from '../util.js';
 import Spinner from '../components/Spinner.js';
 
 export default {
+    props: { challenge: Boolean },
     components: {
         Spinner,
     },
@@ -19,7 +20,11 @@ export default {
             <Spinner></Spinner>
         </main>
         <main v-else class="page-leaderboard-container">
-            <div class="page-leaderboard">
+            <section v-if="!leaderboard.length" class="empty-category">
+                <h2>{{ challenge ? 'Challenge points' : 'Demon points' }}</h2>
+                <p>{{err.length ? 'Could not load rankings.' : challenge ? 'No challenge records yet.' : 'No demon records yet.'}}</p>
+            </section>
+            <div v-else class="page-leaderboard">
                 <div class="error-container">
                     <p class="error" v-if="err.length > 0">
                         Leaderboard may be incorrect, as the following levels could not be loaded: {{ err.join(', ') }}
@@ -46,18 +51,18 @@ export default {
                 <div class="player-container">
                     <div class="player" v-if="entry">
                         <h1><img class="player-icon" :src="iconFor(entry.user)" alt="">#{{ selected + 1 }} {{ entry.user }}</h1>
-                        <h3>{{ entry.total }}</h3>
+                        <h3>{{ localize(entry.total) }} {{ challenge ? 'challenge' : 'demon' }} points</h3>
                         <details class="pack-disclosure" :key="'demons-' + selected">
-                            <summary>Demons beaten · {{ entry.demonsBeaten ?? 0 }}/{{ entry.demonCount ?? 0 }}</summary>
-                            <p v-if="!entry.missingDemons?.length">No missing demons.</p>
+                            <summary>{{ challenge ? 'Challenges completed' : 'Demons beaten' }} · {{ entry.demonsBeaten ?? 0 }}/{{ entry.demonCount ?? 0 }}</summary>
+                            <p v-if="!entry.missingDemons?.length">{{ challenge ? 'All challenges completed.' : 'No missing demons.' }}</p>
                             <template v-else>
                                 <p>{{ entry.missingDemons.length }} still to beat</p>
-                                <ul class="pack-levels player-records" aria-label="Missing demons" tabindex="0">
+                                <ul class="pack-levels player-records" :aria-label="challenge ? 'Missing challenges' : 'Missing demons'" tabindex="0">
                                     <li v-for="demon in entry.missingDemons" :key="demon.path">{{ demon.name }} <span>{{ demon.rank <= 75 ? '#' + demon.rank : 'Legacy' }}</span></li>
                                 </ul>
                             </template>
                         </details>
-                        <details class="pack-disclosure" :key="'packs-' + selected">
+                        <details v-if="!challenge" class="pack-disclosure" :key="'packs-' + selected">
                             <summary>Pack progress · {{ entry.packsFinished ?? 0 }}/{{ entry.packProgress?.length ?? 0 }} finished</summary>
                             <p>{{ localize(entry.packBonus ?? 0) }} bonus points earned</p>
                             <p v-if="!entry.packProgress?.length">No packs available yet.</p>
@@ -133,7 +138,7 @@ export default {
     },
     async mounted() {
         loadIcons().then(icons => { this.icons = icons; });
-        const [leaderboard, err] = await fetchLeaderboard();
+        const [leaderboard, err] = await fetchLeaderboard(this.challenge);
         this.leaderboard = leaderboard;
         this.err = err;
         // Hide loading spinner

@@ -25,6 +25,54 @@ let formChanged = false;
 const deleted = new Set();
 const publishedDisabled = new Set();
 let loadedOrder, dragged;
+let challenge = false;
+const rankingFile = () => challenge ? '_challenges' : '_list';
+
+function labelRanking() {
+    $('ranking-title').textContent = challenge ? 'Challenge rankings' : 'Demon rankings';
+    $('new-level').textContent = challenge ? 'Add challenge' : 'Add level';
+    $('delete-level').textContent = challenge ? 'Delete challenge' : 'Delete level';
+    $('discard-new').textContent = challenge ? 'Discard new challenge' : 'Discard new level';
+    $('empty-levels').textContent = challenge ? 'No challenges yet. Choose Add challenge to create the first one.' : 'No levels yet. Use Add level to create one.';
+    $('difficulty').closest('fieldset').hidden = challenge;
+    $('view-site').href = challenge ? '/#/?list=challenges' : '/#/';
+    ranking.setAttribute('aria-label', $('ranking-title').textContent);
+}
+
+function switchRanking(nextChallenge, panel = false) {
+    if (busy) return;
+    if (challenge === nextChallenge) return showEditorPanel(panel);
+    if (dirty) {
+        status('Save your changes before switching lists.');
+        return;
+    }
+    return run(async () => {
+        const nextOrder = await readJson(nextChallenge ? '_challenges.json' : '_list.json', head);
+        if (!Array.isArray(nextOrder) || new Set(nextOrder).size !== nextOrder.length ||
+            nextOrder.some(path => typeof path !== 'string' || !path || path.includes('/') ||
+                (nextChallenge ? !path.startsWith('challenge-') : path.startsWith('challenge-')))) {
+            throw new Error('Invalid ranking file.');
+        }
+        const first = nextOrder[0];
+        if (first && !originals.has(first)) {
+            const data = await readJson(first + '.json', head);
+            if (!Array.isArray(data.records)) throw new Error('Invalid level records.');
+            originals.set(first, data);
+            names.set(first, data.name);
+        }
+        challenge = nextChallenge;
+        order = nextOrder;
+        loadedOrder = [...order];
+        movedLevels.clear();
+        levelSearch.value = '';
+        recordSearch.value = '';
+        labelRanking();
+        await openLevel(first);
+        ranking.scrollTop = 0;
+        showEditorPanel(panel);
+        status(challenge ? 'Editing challenges. Points are separate from demons.' : 'Editing demons.');
+    });
+}
 const movedLevels = new Set();
 let packs = [], savedPacks = '', selectedPack, packsReady = false;
 let dropTarget;
@@ -219,7 +267,7 @@ function showLevel(path, data) {
     $('fields').hidden = false;
     $('disabled').checked = data.disabled === true;
     $('delete-level').hidden = !originals.has(path);
-    $('level-heading').textContent = data.name || 'New level';
+    $('level-heading').textContent = data.name || (challenge ? 'New challenge' : 'New level');
     $('discard-new').hidden = originals.has(path);
     for (const [key, id] of Object.entries(metadataFields)) {
         $(id).value = key === 'creators' ? (data.creators ?? []).join('\n') : (data[key] ?? '');
@@ -286,6 +334,7 @@ function stageLevel() {
     for (const [key, id] of Object.entries(metadataFields)) {
         const input = $(id);
         const value = input.value.trim();
+        if (challenge && key === 'difficulty') continue;
         if (optionalFields.has(key) && !value) {
             if (level[key]) delete updated[key];
             continue;
@@ -442,9 +491,9 @@ rank.onchange = () => {
 };
 
 $('new-level').onclick = () => run(async () => {
-    const path = 'level-' + crypto.randomUUID();
+    const path = (challenge ? 'challenge-' : 'level-') + crypto.randomUUID();
     const data = { name: '', creators: [], percentToQualify: '100', records: [] };
-    names.set(path, 'New level');
+    names.set(path, challenge ? 'New challenge' : 'New level');
     drafts.set(path, data);
     order.push(path);
     if (levelSearch) levelSearch.value = '';
@@ -518,6 +567,8 @@ document.addEventListener('visibilitychange', () => {
 
 async function loadWorkspace() {
     head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
+    challenge = false;
+    labelRanking();
     order = await readJson('_list.json', head);
     if (!Array.isArray(order) ||
         order.some((path) => typeof path !== 'string' || !path || path.includes('/')) ||
@@ -557,7 +608,8 @@ async function loadWorkspace() {
     if ($('editor-navigation')) $('editor-navigation').hidden = !useLogin && !$('packs-tab');
     if ($('submissions-tab')) $('submissions-tab').hidden = !useLogin;
     showEditorPanel(false);
-    playersRequest ??= fetchList({ includeDisabled: true })
+    playersRequest ??= Promise.all([false,true].map(challenge => fetchList({ includeDisabled:true, challenge })))
+        .then(lists => lists.flatMap(list => list ?? []))
         .then((list) => {
             const levels = (list ?? []).flatMap(([level]) => level ? [level] : []);
             rememberPlayers(levels);
@@ -696,7 +748,7 @@ form.onsubmit = (event) => {
                 content: JSON.stringify(value, null, 4) + '\n',
             });
         }
-        if (JSON.stringify(order) !== JSON.stringify(loadedOrder)) write('_list', order);
+        if (JSON.stringify(order) !== JSON.stringify(loadedOrder)) write(rankingFile(), order);
         if (icons && JSON.stringify(Object.fromEntries(icons)) !== savedIcons) write('_avatars', Object.fromEntries(icons));
         if (packsReady && JSON.stringify(packs) !== savedPacks) write('_packs', packs);
         for (const [path, data] of drafts) {
@@ -714,11 +766,12 @@ form.onsubmit = (event) => {
         status('Saving to GitHub…');
         const date = new Date().toISOString();
         const readLevel = (path) => readJson(path + '.json', head);
-        const activity = await collectActivity(originals, drafts, packs, order, readLevel, date);
+        const activity = await collectActivity(originals, drafts, challenge ? [] : packs, order, readLevel, date);
         const positions = await collectPositionActivity(
             loadedOrder, order, movedLevels, (path) => drafts.get(path) ?? originals.get(path) ?? readLevel(path), date
         );
         activity.unshift(...positions);
+        if (challenge) for (const entry of activity) entry.challenge = true;
         if (activity.length) {
             const previous = await readJson('_activity.json', head);
             if (!Array.isArray(previous)) throw new Error('The recent changes file is invalid.');
@@ -734,7 +787,7 @@ form.onsubmit = (event) => {
             tree: changes,
         });
         const commit = await github(repo + '/git/commits', 'POST', {
-            message: 'Update list, packs and player icons',
+            message: challenge ? 'Update challenges and player icons' : 'Update list, packs and player icons',
             tree: tree.sha,
             parents: [head],
         });
@@ -756,7 +809,7 @@ form.onsubmit = (event) => {
         status('Saved to GitHub. The live list will update after the next deployment.');
     }, () => {
         if (!dirty) return;
-        if (rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
+        if (selected && rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
         rememberForm();
         const current = selected;
         if (pendingForms.size && $('level-workspace').hidden) showEditorPanel(false);
@@ -767,7 +820,7 @@ form.onsubmit = (event) => {
             formChanged = false;
         }
         if (current) showLevel(current, drafts.get(current) ?? originals.get(current));
-        validatePacks();
+        if (!challenge) validatePacks();
     });
 };
 
@@ -871,7 +924,7 @@ $('delete-pack')?.addEventListener('click', () => {
     renderPacks();
     setDirty(true);
 });
-$('packs-tab')?.addEventListener('click', () => showEditorPanel('packs'));
+$('packs-tab')?.addEventListener('click', () => switchRanking(false, 'packs'));
 
 let icons, savedIcons;
 const iconPlayer = $('icon-player');
@@ -948,7 +1001,9 @@ function showEditorPanel(showInbox) {
     $('level-workspace').hidden = inboxOpen || packsOpen || iconsOpen;
     $('submission-inbox').hidden = !inboxOpen;
     if ($('pack-workspace')) $('pack-workspace').hidden = !packsOpen;
-    $('levels-tab').setAttribute('aria-pressed', String(!inboxOpen && !packsOpen && !iconsOpen));
+    const rankingOpen = !inboxOpen && !packsOpen && !iconsOpen;
+    $('levels-tab').setAttribute('aria-pressed', String(rankingOpen && !challenge));
+    $('challenges-tab').setAttribute('aria-pressed', String(rankingOpen && challenge));
     $('submissions-tab').setAttribute('aria-pressed', String(inboxOpen));
     $('packs-tab')?.setAttribute('aria-pressed', String(packsOpen));
     $('save').hidden = inboxOpen;
@@ -1031,7 +1086,8 @@ async function loadInbox() {
     }
 }
 
-$('levels-tab')?.addEventListener('click', () => showEditorPanel(false));
+$('levels-tab').onclick = () => switchRanking(false);
+$('challenges-tab').onclick = () => switchRanking(true);
 $('submissions-tab')?.addEventListener('click', () => showEditorPanel(true));
 $('submission-view')?.addEventListener('change', loadInbox);
 $('refresh-inbox')?.addEventListener('click', loadInbox);

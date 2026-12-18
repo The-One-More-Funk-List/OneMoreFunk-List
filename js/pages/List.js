@@ -17,15 +17,20 @@ const roleIconMap = {
 
 // Layout adapted from TheShittyList (https://tsl.pages.dev/).
 export default {
+    props: { challenge: Boolean },
     components: { Spinner, LevelAuthors },
     template: `
         <main v-if="loading">
             <Spinner></Spinner>
         </main>
         <main v-else class="page-list">
-            <div class="list-container level-browser">
+            <section v-if="!list?.length" class="empty-category">
+                <h2>{{ challenge ? 'Challenge List' : 'Demon List' }}</h2>
+                <p>{{ !list ? 'Could not load the list. Try refreshing.' : challenge ? 'No challenges have been added yet.' : 'No demons have been added yet.' }}</p>
+            </section>
+            <div v-if="list?.length" class="list-container level-browser">
                 <div class="level-search" v-if="list?.length" role="search">
-                    <div class="section-title"><h2>Demon List</h2><small>{{ list.length }} levels</small></div>
+                    <div class="section-title"><h2>{{ challenge ? 'Challenge List' : 'Demon List' }}</h2><small>{{ list.length }} levels</small></div>
                     <input id="level-search" type="search" v-model="searchQuery" aria-label="Search levels" placeholder="Search levels…" autocomplete="off">
                 </div>
                 <div class="level-results" ref="levelResults">
@@ -38,7 +43,8 @@ export default {
                             </td>
                             <td class="level" :class="{ 'active': selected == i, 'error': !level }">
                                 <button @click="selected = i; toggledShowcase = false; playing = false; filter = 'All records'; copied = false">
-                                    <span class="demon" :data-demon="difficulty(level)" :title="difficulty(level) + ' Demon'" aria-hidden="true"></span>
+                                    <span v-if="challenge" class="challenge-bolt" aria-hidden="true">ϟ</span>
+                                    <span v-else class="demon" :data-demon="difficulty(level)" :title="difficulty(level) + ' Demon'" aria-hidden="true"></span>
 <span class="type-label-lg">{{ level?.name || \`Error (\${err}.json)\` }}</span>
                                 </button>
                             </td>
@@ -46,7 +52,7 @@ export default {
                     </table>
                 </div>
             </div>
-            <div class="level-container">
+            <div v-if="list?.length" class="level-container">
                 <div class="level" v-if="level">
                     <section class="feature">
     <div v-if="playing" ref="player" class="preview-player" :class="{'fill-window': fillWindow}" @fullscreenchange="syncFullscreen">
@@ -61,7 +67,7 @@ export default {
         <span class="play" aria-hidden="true">▶</span>
     </button>
     <div class="metrics">
-        <div>Completion points<strong>{{score(selected+1,100,level.percentToQualify)}}</strong></div>
+        <div>{{challenge ? 'Challenge points' : 'Demon points'}}<strong>{{score(selected+1,100,level.percentToQualify)}}</strong></div>
         <div>To qualify<strong>{{selected < 75 ? level.percentToQualify + '%' : selected < 150 ? '100%' : 'Closed'}}</strong></div>
         <button @click="copyId" :aria-label="'Copy level ID ' + level.id">Level ID<strong>{{copied ? 'Copied!' : level.id}} ⧉</strong></button>
     </div>
@@ -177,7 +183,7 @@ export default {
         loadIcons().then(icons => { this.icons = icons; });
         document.addEventListener('keydown', this.exitWindow);
         // Hide loading spinner
-        this.list = await fetchList();
+        this.list = await fetchList({ challenge: this.challenge });
         this.editors = await fetchEditors();
 
         // Error handling

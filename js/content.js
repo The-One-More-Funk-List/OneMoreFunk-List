@@ -5,9 +5,9 @@ import { round, score } from './score.js';
  */
 const dir = '/data';
 
-export async function fetchList({ includeDisabled = false } = {}) {
-    const listResult = await fetch(`${dir}/_list.json`);
+export async function fetchList({ includeDisabled = false, challenge = false } = {}) {
     try {
+        const listResult = await fetch(dir + (challenge ? '/_challenges.json' : '/_list.json'));
         const list = await listResult.json();
         const levels = await Promise.all(
             list.map(async (path, rank) => {
@@ -67,8 +67,8 @@ export function getPackProgress(packs, levelNames, finished = new Set()) {
     });
 }
 
-export async function fetchLeaderboard() {
-    const [list, catalog] = await Promise.all([fetchList(), fetchPacks().catch(() => null)]);
+export async function fetchLeaderboard(challenge = false) {
+    const [list, catalog] = await Promise.all([fetchList({ challenge }), challenge ? [] : fetchPacks().catch(() => null)]);
     const packs = catalog ?? [];
     const levelNames = new Map((list ?? []).flatMap(([level]) => level ? [[level.path, level.name]] : []));
 
@@ -102,6 +102,7 @@ export async function fetchLeaderboard() {
 
         // Records
         level.records.forEach((record) => {
+            if (challenge && record.user.trim().toLowerCase() === verifier.trim().toLowerCase()) return;
             const user = Object.keys(scoreMap).find(
                 (u) => u.toLowerCase() === record.user.toLowerCase(),
             ) || record.user;

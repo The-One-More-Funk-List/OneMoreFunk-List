@@ -6,6 +6,7 @@ import Btn from '../components/Btn.js';
 
 // Roulette adapted from matcool's Extreme Demon Roulette (https://matcool.github.io/extreme-demon-roulette/).
 export default {
+    props: { challenge: Boolean },
     components: { Spinner, Btn },
     template: `
         <main v-if="loading">
@@ -13,30 +14,35 @@ export default {
         </main>
         <main v-else class="page-roulette">
             <div class="sidebar">
+                <h2>{{ challenge ? 'Challenge Roulette' : 'Demon Roulette' }}</h2>
                 <form class="options">
-                    <div class="check">
+                    <div v-if="!challenge" class="check">
                         <input type="checkbox" id="main" value="Main List" v-model="useMainList">
                         <label for="main">Main List</label>
                     </div>
-                    <div class="check">
+                    <div v-if="!challenge" class="check">
                         <input type="checkbox" id="extended" value="Extended List" v-model="useExtendedList">
                         <label for="extended">Extended List</label>
                     </div>
-                    <Btn @click.native.prevent="onStart">{{ levels.length === 0 ? 'Start' : 'Restart'}}</Btn>
+                    <Btn @click.prevent="onStart">{{ levels.length === 0 ? 'Start' : 'Restart'}}</Btn>
                 </form>
                 <p class="type-label-md" style="color: #aaa">
-                    The roulette saves automatically.
+                    {{ challenge ? 'Challenge runs save separately from demon runs.' : 'The roulette saves automatically.' }}
                 </p>
                 <form class="save">
                     <p>Manual Load/Save</p>
                     <div class="btns">
-                        <Btn @click.native.prevent="onImport">Import</Btn>
-                        <Btn :disabled="!isActive" @click.native.prevent="onExport">Export</Btn>
+                        <Btn @click.prevent="onImport">Import</Btn>
+                        <Btn :disabled="!isActive" @click.prevent="onExport">Export</Btn>
                     </div>
                 </form>
             </div>
             <section class="levels-container">
                 <div class="levels">
+                    <div v-if="challenge && !levels.length" class="empty-category">
+                        <h2>{{ empty ? 'No challenges yet' : 'Challenge Roulette' }}</h2>
+                        <p>{{empty ? 'Check back when the first challenge is listed.' : 'Start a shuffled run. Beat your previous percentage on each challenge.'}}</p>
+                    </div>
                     <template v-if="levels.length > 0">
                         <!-- Completed Levels -->
                         <div class="level" v-for="(level, i) in levels.slice(0, progression.length)">
@@ -61,8 +67,8 @@ export default {
                             </div>
                             <form class="actions" v-if="!givenUp">
                                 <input type="number" v-model="percentage" :placeholder="placeholder" :min="currentPercentage + 1" max=100>
-                                <Btn @click.native.prevent="onDone">Done</Btn>
-                                <Btn @click.native.prevent="onGiveUp" style="background-color: #e91e63;">Give Up</Btn>
+                                <Btn @click.prevent="onDone">Done</Btn>
+                                <Btn @click.prevent="onGiveUp" style="background-color: #e91e63;">Give Up</Btn>
                             </form>
                         </div>
                         <!-- Results -->
@@ -70,7 +76,7 @@ export default {
                             <h1>Results</h1>
                             <p>Number of levels: {{ progression.length }}</p>
                             <p>Highest percent: {{ currentPercentage }}%</p>
-                            <Btn v-if="currentPercentage < 99 && !hasCompleted" @click.native.prevent="showRemaining = true">Show remaining levels</Btn>
+                            <Btn v-if="currentPercentage < 99 && !hasCompleted" @click.prevent="showRemaining = true">Show remaining levels</Btn>
                         </div>
                         <!-- Remaining Levels -->
                         <template v-if="givenUp && showRemaining">
@@ -98,7 +104,7 @@ export default {
         </main>
     `,
     data: () => ({
-        loading: false,
+        loading: false, empty:false,
         levels: [],
         progression: [], // list of percentages completed
         percentage: undefined,
@@ -118,7 +124,7 @@ export default {
         this.fileInput.addEventListener('change', this.onImportUpload);
 
         // Load progress from local storage
-        const roulette = JSON.parse(localStorage.getItem('roulette'));
+        const roulette = JSON.parse(localStorage.getItem(this.storageKey));
 
         if (!roulette) {
             return;
@@ -128,6 +134,7 @@ export default {
         this.progression = roulette.progression;
     },
     computed: {
+        storageKey() { return this.challenge ? 'challenge-roulette' : 'roulette'; },
         currentLevel() {
             return this.levels[this.progression.length];
         },
@@ -161,15 +168,15 @@ export default {
                 return;
             }
 
-            if (!this.useMainList && !this.useExtendedList) {
+            if (!this.challenge && !this.useMainList && !this.useExtendedList) {
                 return;
             }
 
             this.loading = true;
 
-            const fullList = await fetchList();
+            const fullList = await fetchList({ challenge: this.challenge });
 
-            if (fullList.filter(([_, err]) => err).length > 0) {
+            if (!fullList || fullList.filter(([_, err]) => err).length > 0) {
                 this.loading = false;
                 this.showToast(
                     'List is currently broken. Wait until it\'s fixed to start a roulette.',
@@ -184,24 +191,33 @@ export default {
                 video: lvl.verification,
             }));
             const list = [];
-            if (this.useMainList) list.push(...fullListMapped.slice(0, 75));
-            if (this.useExtendedList) {
+            if (this.challenge) list.push(...fullListMapped);
+            else if (this.useMainList) list.push(...fullListMapped.slice(0, 75));
+            if (!this.challenge && this.useExtendedList) {
                 list.push(...fullListMapped.slice(75, 150));
             }
 
+            this.empty = !list.length;
+            if (this.empty) {
+                this.loading = false;
+                this.showToast(this.challenge ? 'No challenges listed yet.' : 'No levels in this selection.');
+                return;
+            }
             // random 100 levels
             this.levels = shuffle(list).slice(0, 100);
             this.showRemaining = false;
             this.givenUp = false;
             this.progression = [];
             this.percentage = undefined;
+            this.save();
 
             this.loading = false;
         },
         save() {
             localStorage.setItem(
-                'roulette',
+                this.storageKey,
                 JSON.stringify({
+                    challenge: this.challenge,
                     levels: this.levels,
                     progression: this.progression,
                 }),
@@ -229,7 +245,7 @@ export default {
             this.givenUp = true;
 
             // Save progress
-            localStorage.removeItem('roulette');
+            localStorage.removeItem(this.storageKey);
         },
         onImport() {
             if (
@@ -254,7 +270,11 @@ export default {
             try {
                 const roulette = JSON.parse(await file.text());
 
-                if (!roulette.levels || !roulette.progression) {
+                if (Boolean(roulette.challenge) !== this.challenge) {
+                    this.showToast('Switch to the matching roulette before importing this run.');
+                    return;
+                }
+                if (!Array.isArray(roulette.levels) || !Array.isArray(roulette.progression)) {
                     this.showToast('Invalid file.');
                     return;
                 }
@@ -273,6 +293,7 @@ export default {
         onExport() {
             const file = new Blob(
                 [JSON.stringify({
+                    challenge: this.challenge,
                     levels: this.levels,
                     progression: this.progression,
                 })],
@@ -280,7 +301,7 @@ export default {
             );
             const a = document.createElement('a');
             a.href = URL.createObjectURL(file);
-            a.download = 'tsl_roulette';
+            a.download = this.storageKey + '.json';
             a.click();
             URL.revokeObjectURL(a.href);
         },

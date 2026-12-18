@@ -25,6 +25,7 @@ export default {
                 <template v-else>
                     <ol class="pack-catalog" :start="offset + 1">
                         <li v-for="(event, index) in pageEntries" :key="offset + index" class="pack-disclosure">
+                            <small v-if="event.challenge">⚡ Challenge List</small>
                             <p v-if="event.type === 'pack'"><strong>{{ event.user }}</strong> completed the <strong>{{ event.name }}</strong> pack and earned {{ event.bonus }} bonus points.</p>
                             <p v-else-if="event.type === 'completion'"><strong>{{ event.user }}</strong> beat <strong>{{ event.name }}</strong>.</p>
                             <p v-else-if="event.type === 'level-added'"><strong>{{ event.name }}</strong> was added at list position {{ event.to }}.</p>
