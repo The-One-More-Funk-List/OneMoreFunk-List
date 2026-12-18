@@ -41,7 +41,7 @@ export default {
                     <p v-if="incomplete" role="status">Some data could not load. Stats may be incomplete.</p>
                     <h2>{{ showingPoints ? pointsLabel : countLabel }}</h2>
                     <div class="stats-layout">
-                        <canvas v-if="visiblePlayers.length >= 3" ref="radar" width="960" height="720" role="img"
+                        <canvas v-if="visiblePlayers.length" ref="radar" width="960" height="720" role="img"
                             :aria-label="'Radar chart of ' + (showingPoints ? pointsLabel : countLabel) + '. Exact values are in the table.'"></canvas>
                         <table class="stats-table">
                             <thead><tr><th scope="col">Player</th><th scope="col">{{ showingPoints ? 'Points' : 'Beaten / Listed' }}</th></tr></thead>
@@ -88,12 +88,12 @@ export default {
         },
         drawRadar() {
             const ctx = this.$refs.radar?.getContext('2d');
-            if (!ctx) return;
+            if (!ctx || !this.visiblePlayers.length) return;
             const players = this.visiblePlayers;
             const x = 480;
             const y = 360;
             const radius = 238;
-            const axes = Math.max(3, players.length);
+            const axes = players.length;
             const angle = (index) => index * Math.PI * 2 / axes - Math.PI / 2;
             const point = (index, distance) => [x + Math.cos(angle(index)) * distance, y + Math.sin(angle(index)) * distance];
             function polygon(distances) {
@@ -110,7 +110,10 @@ export default {
             ctx.strokeStyle = '#464d54';
             ctx.lineWidth = 2;
             for (const fraction of [.25, .5, .75, 1]) {
-                polygon(Array(axes).fill(radius * fraction));
+                if (axes < 3) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius * fraction, 0, Math.PI * 2);
+                } else polygon(Array(axes).fill(radius * fraction));
                 ctx.stroke();
             }
             players.forEach((player, index) => {
@@ -129,11 +132,17 @@ export default {
             });
 
             const distances = players.map((player) => radius * Math.max(0, player[this.metric]) / Math.max(1, this.chartMax));
-            polygon(distances.concat(Array(axes - players.length).fill(0)));
+            if (axes < 3) {
+                ctx.beginPath();
+                distances.forEach((d, i) => {
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(...point(i, d));
+                });
+            } else polygon(distances);
             ctx.fillStyle = '#b4fa1538';
             ctx.strokeStyle = '#b4fa15';
             ctx.lineWidth = 4;
-            ctx.fill();
+            if (axes >= 3) ctx.fill();
             ctx.stroke();
             ctx.fillStyle = '#d7ff8a';
             distances.forEach((distance, index) => {
