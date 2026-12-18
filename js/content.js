@@ -47,13 +47,13 @@ export async function fetchEditors() {
     }
 }
 
-export async function fetchPacks() {
+export async function fetchPacks(challenge = false) {
     const response = await fetch(dir + '/_packs.json');
     if (response.status === 404) return [];
     if (!response.ok) throw new Error('Could not load level packs.');
     const packs = await response.json();
     if (!Array.isArray(packs)) throw new Error('Invalid level packs.');
-    return packs;
+    return packs.filter(pack => (pack.challenge === true) === challenge);
 }
 
 export function getPackProgress(packs, levelNames, finished = new Set()) {
@@ -68,7 +68,7 @@ export function getPackProgress(packs, levelNames, finished = new Set()) {
 }
 
 export async function fetchLeaderboard(challenge = false) {
-    const [list, catalog] = await Promise.all([fetchList({ challenge }), challenge ? [] : fetchPacks().catch(() => null)]);
+    const [list, catalog] = await Promise.all([fetchList({ challenge }), fetchPacks(challenge).catch(() => null)]);
     const packs = catalog ?? [];
     const levelNames = new Map((list ?? []).flatMap(([level]) => level ? [[level.path, level.name]] : []));
 

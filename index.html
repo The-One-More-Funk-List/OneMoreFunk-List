@@ -439,7 +439,7 @@ body:has(.preview-player.fill-window) {overflow:hidden}
                 <router-link class="nav__tab" :to="{path:'/', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
                     <span class="type-label-lg">List</span>
                 </router-link>
-                <router-link class="nav__tab" to="/packs">
+                <router-link class="nav__tab" :to="{path:'/packs', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
                     <span class="type-label-lg">Packs</span>
                 </router-link>
                 <router-link class="nav__tab" :to="{path:'/leaderboard', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
@@ -448,7 +448,7 @@ body:has(.preview-player.fill-window) {overflow:hidden}
                 <router-link class="nav__tab" :to="{path:'/stats', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
                     <span class="type-label-lg">Stats</span>
                 </router-link>
-                <router-link class="nav__tab" to="/activity">
+                <router-link class="nav__tab" :to="{path:'/activity', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
                     <span class="type-label-lg">Recent Changes</span>
                 </router-link>
                 <router-link class="nav__tab" :to="{path:'/roulette', query: $route.query.list === 'challenges' ? {list:'challenges'} : {}}">
@@ -462,14 +462,14 @@ body:has(.preview-player.fill-window) {overflow:hidden}
                 </div>
             </nav>
         </header>
-        <nav v-if="['/', '/leaderboard', '/stats', '/roulette'].includes($route.path)" class="category-bar" aria-label="Choose level list">
+        <nav v-if="['/', '/leaderboard', '/stats', '/roulette', '/packs', '/activity'].includes($route.path)" class="category-bar" aria-label="Choose level list">
             <div class="category-tabs">
                 <button v-for="kind in ['demons','challenges']" :key="kind" type="button"
                     :aria-pressed="($route.query.list === 'challenges') === (kind === 'challenges')"
                     @click="$router.push({path:$route.path, query:kind === 'challenges' ? {list:kind} : {}})">
                     <span aria-hidden="true">{{ kind === 'challenges' ? '⚡' : '◆' }}</span>
                     {{ kind === 'challenges' ? 'Challenge' : 'Demon' }}
-                    {{ $route.path === '/leaderboard' ? 'points' : $route.path === '/roulette' ? 'roulette' : $route.path === '/' ? 'list' : 'stats' }}
+                    {{ $route.path === '/leaderboard' ? 'points' : $route.path === '/roulette' ? 'roulette' : $route.path === '/' ? 'list' : $route.path === '/packs' ? 'packs' : $route.path === '/activity' ? 'changes' : 'stats' }}
                 </button>
             </div>
         </nav>

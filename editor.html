@@ -7,7 +7,7 @@
     <title>Developer editor · One More Funk List</title>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/pages/editor.css?v=records2">
-    <script type="module" src="js/editor.js?v=medal1"></script>
+    <script type="module" src="js/editor.js?v=packs2"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,900&amp;display=swap">
     <link rel="stylesheet" href="/css/demons.css">
 </head>
@@ -50,7 +50,8 @@
             <nav id="editor-navigation" class="editor-navigation" aria-label="Editor workspace" hidden>
                 <button id="levels-tab" type="button" aria-controls="level-workspace" aria-pressed="true">Demons</button>
                 <button id="challenges-tab" type="button" aria-controls="level-workspace" aria-pressed="false">Challenges</button>
-                <button id="packs-tab" type="button" aria-controls="pack-workspace" aria-pressed="false">Packs</button>
+                <button id="packs-tab" type="button" aria-controls="pack-workspace" aria-pressed="false">Demon packs</button>
+                <button id="challenge-packs-tab" type="button" aria-controls="pack-workspace" aria-pressed="false">Challenge packs</button>
                 <button id="icons-tab" type="button" aria-controls="icon-workspace" aria-pressed="false">Player Icons</button>
                 <button id="submissions-tab" type="button" aria-controls="submission-inbox" aria-pressed="false">Incoming Records</button>
             </nav>
@@ -86,7 +87,7 @@
             <section id="pack-workspace" class="editor-layout" aria-label="Pack editor" hidden>
                 <aside>
                     <div class="toolbar">
-                        <h2>Level packs</h2>
+                        <h2 id="pack-title">Demon packs</h2>
                         <button id="new-pack" type="button">New pack</button>
                     </div>
                     <div id="pack-list" class="editor-navigation" aria-label="Choose a pack"></div>

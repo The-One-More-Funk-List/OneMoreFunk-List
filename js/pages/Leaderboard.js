@@ -62,7 +62,7 @@ export default {
                                 </ul>
                             </template>
                         </details>
-                        <details v-if="!challenge" class="pack-disclosure" :key="'packs-' + selected">
+                        <details class="pack-disclosure" :key="'packs-' + selected">
                             <summary>Pack progress · {{ entry.packsFinished ?? 0 }}/{{ entry.packProgress?.length ?? 0 }} finished</summary>
                             <p>{{ localize(entry.packBonus ?? 0) }} bonus points earned</p>
                             <p v-if="!entry.packProgress?.length">No packs available yet.</p>

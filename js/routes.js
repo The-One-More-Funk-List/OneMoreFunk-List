@@ -9,9 +9,9 @@ const listProps = route => ({ challenge: route.query.list === 'challenges' });
 
 export default [
     { path: '/', component: List, props: listProps },
-    { path: '/packs', component: Packs },
+    { path: '/packs', component: Packs, props: listProps },
     { path: '/leaderboard', component: Leaderboard, props: listProps },
     { path: '/stats', component: Stats, props: listProps },
-    { path: '/activity', component: Activity },
+    { path: '/activity', component: Activity, props: listProps },
     { path: '/roulette', component: Roulette, props: listProps },
 ];

@@ -3,6 +3,7 @@ const formatDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', tim
 const pageSize = 10;
 
 export default {
+    props: { challenge: Boolean },
     data: () => ({ entries: [], page: 1, loading: true, error: false }),
     computed: {
         pageCount() {
@@ -21,11 +22,10 @@ export default {
                 <h1 id="activity-title">Recent Changes</h1>
                 <p v-if="loading" role="status">Loading recent changes…</p>
                 <p v-else-if="error" role="status">Could not load recent changes. Try refreshing.</p>
-                <p v-else-if="!entries.length">No activity has been recorded yet.</p>
+                <p v-else-if="!entries.length">No {{ challenge ? 'challenge' : 'demon' }} changes yet.</p>
                 <template v-else>
                     <ol class="pack-catalog" :start="offset + 1">
                         <li v-for="(event, index) in pageEntries" :key="offset + index" class="pack-disclosure">
-                            <small v-if="event.challenge">⚡ Challenge List</small>
                             <p v-if="event.type === 'pack'"><strong>{{ event.user }}</strong> completed the <strong>{{ event.name }}</strong> pack and earned {{ event.bonus }} bonus points.</p>
                             <p v-else-if="event.type === 'completion'"><strong>{{ event.user }}</strong> beat <strong>{{ event.name }}</strong>.</p>
                             <p v-else-if="event.type === 'level-added'"><strong>{{ event.name }}</strong> was added at list position {{ event.to }}.</p>
@@ -47,7 +47,7 @@ export default {
         try {
             const response = await fetch('/data/_activity.json', { cache: 'no-cache' });
             if (!response.ok) throw new Error('Activity unavailable.');
-            this.entries = await response.json();
+            this.entries = (await response.json()).filter(event => (event.challenge === true) === this.challenge);
         } catch {
             this.error = true;
         } finally {

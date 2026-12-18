@@ -61,6 +61,8 @@ function switchRanking(nextChallenge, panel = false) {
             names.set(first, data.name);
         }
         challenge = nextChallenge;
+        selectedPack = activePacks()[0];
+        $('pack-search').value = '';
         order = nextOrder;
         loadedOrder = [...order];
         movedLevels.clear();
@@ -78,6 +80,7 @@ let packs = [], savedPacks = '', selectedPack, packsReady = false;
 let dropTarget;
 const rank = $('rank');
 const records = $('records');
+const activePacks = () => packs.filter(pack => (pack.challenge === true) === challenge);
 const playerNames = new Map();
 const playerKey = (name) => name.trim().toLowerCase();
 let playersRequest;
@@ -588,7 +591,7 @@ async function loadWorkspace() {
             packs = await readJson('_packs.json', head);
             if (!Array.isArray(packs)) throw new Error('Invalid packs.');
             savedPacks = JSON.stringify(packs);
-            selectedPack = packs[0];
+            selectedPack = activePacks()[0];
             packsReady = true;
         } catch {
             // Keep level editing available if the pack catalog cannot be read.
@@ -619,6 +622,7 @@ async function loadWorkspace() {
             }
             // A deployment can finish loading while a drag is in progress.
             if (!dragged && !busy && token && order) renderRanking();
+            if (!$('pack-workspace').hidden) renderPackLevels();
         })
         .catch(() => { playersRequest = undefined; });
 }
@@ -766,7 +770,7 @@ form.onsubmit = (event) => {
         status('Saving to GitHub…');
         const date = new Date().toISOString();
         const readLevel = (path) => readJson(path + '.json', head);
-        const activity = await collectActivity(originals, drafts, challenge ? [] : packs, order, readLevel, date);
+        const activity = await collectActivity(originals, drafts, activePacks(), order, readLevel, date);
         const positions = await collectPositionActivity(
             loadedOrder, order, movedLevels, (path) => drafts.get(path) ?? originals.get(path) ?? readLevel(path), date
         );
@@ -820,7 +824,7 @@ form.onsubmit = (event) => {
             formChanged = false;
         }
         if (current) showLevel(current, drafts.get(current) ?? originals.get(current));
-        if (!challenge) validatePacks();
+        validatePacks();
     });
 };
 
@@ -858,7 +862,8 @@ function renderPacks() {
     if (!list) return;
     $('new-pack').disabled = !packsReady;
     $('pack-form').hidden = !packsReady || !selectedPack;
-    const buttons = packs.map((pack) => {
+    $('pack-title').textContent = challenge ? 'Challenge packs' : 'Demon packs';
+    const buttons = activePacks().map((pack) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.textContent = pack.name || 'Untitled pack';
@@ -882,7 +887,7 @@ function renderPacks() {
 function validatePacks() {
     if (!packsReady) return;
     const paths = new Set(order);
-    for (const pack of packs) {
+    for (const pack of activePacks()) {
         let message = '';
         if (!pack.name.trim()) message = 'Enter a name for the pack.';
         else if (!Number.isSafeInteger(pack.bonus) || pack.bonus < 0 || pack.bonus > 1000000) {
@@ -899,6 +904,7 @@ function validatePacks() {
 
 $('new-pack')?.addEventListener('click', () => {
     selectedPack = { id: crypto.randomUUID(), name: '', bonus: 0, levels: [] };
+    if (challenge) selectedPack.challenge = true;
     packs.push(selectedPack);
     $('pack-search').value = '';
     renderPacks();
@@ -919,11 +925,12 @@ $('pack-search')?.addEventListener('input', renderPackLevels);
 $('delete-pack')?.addEventListener('click', () => {
     if (!confirm('Remove this pack and its bonus when you save?')) return;
     packs = packs.filter((pack) => pack !== selectedPack);
-    selectedPack = packs[0];
+    selectedPack = activePacks()[0];
     $('pack-search').value = '';
     renderPacks();
     setDirty(true);
 });
+$('challenge-packs-tab')?.addEventListener('click', () => switchRanking(true, 'packs'));
 $('packs-tab')?.addEventListener('click', () => switchRanking(false, 'packs'));
 
 let icons, savedIcons;
@@ -1005,7 +1012,8 @@ function showEditorPanel(showInbox) {
     $('levels-tab').setAttribute('aria-pressed', String(rankingOpen && !challenge));
     $('challenges-tab').setAttribute('aria-pressed', String(rankingOpen && challenge));
     $('submissions-tab').setAttribute('aria-pressed', String(inboxOpen));
-    $('packs-tab')?.setAttribute('aria-pressed', String(packsOpen));
+    $('packs-tab')?.setAttribute('aria-pressed', String(packsOpen && !challenge));
+    $('challenge-packs-tab')?.setAttribute('aria-pressed', String(packsOpen && challenge));
     $('save').hidden = inboxOpen;
     if (packsOpen) renderPacks();
     if (inboxOpen) loadInbox();
