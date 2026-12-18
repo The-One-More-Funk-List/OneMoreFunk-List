@@ -1,6 +1,22 @@
 [
     {
         "type": "level-added",
+        "name": "Pearl Wave",
+        "to": 2,
+        "date": "2026-12-18T20:59:42.719Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "Pearl Wave",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-18T20:59:42.719Z",
+        "challenge": true
+    },
+    {
+        "type": "level-added",
         "name": "Najimi",
         "to": 1,
         "date": "2026-12-18T20:42:48.562Z",
