@@ -7,8 +7,8 @@
         try {
             const response = await fetch('/api/maintenance', { cache: 'no-store' });
             if (!response.ok) return;
-            const { maintenance } = await response.json();
-            if (typeof maintenance === 'boolean' && offline !== maintenance) location.reload();
+            const { maintenance, blocked = maintenance } = await response.json();
+            if (typeof blocked === 'boolean' && offline !== blocked) location.reload();
         } catch {
             // Retry on the next check when the connection returns.
         } finally { checking = false; }

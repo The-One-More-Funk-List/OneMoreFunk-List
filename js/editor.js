@@ -488,7 +488,7 @@ function showMaintenance(value) {
     maintenanceSwitch.setAttribute('aria-checked', String(value === true));
     maintenanceSwitch.textContent = value === undefined ? 'Retry' : value ? 'On' : 'Off';
     $('maintenance-note').textContent = value === undefined ? 'Cannot read site status. Retry to check.' :
-        value ? 'Public pages and new submissions are paused. The editor stays available.' :
+        value ? 'Visitors see the maintenance page. You can browse while signed in. New submissions are paused.' :
         'The site is public. This switch takes effect immediately without saving to GitHub.';
 }
 async function refreshMaintenance() {

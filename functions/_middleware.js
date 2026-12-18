@@ -37,20 +37,16 @@ export async function onRequest({ request, env, next }) {
     const api = path.startsWith('/api/');
     const status = path === '/api/maintenance' && request.method === 'GET';
     if (api && !status && !(path === '/api/records' && request.method === 'POST')) return next();
-    let enabled;
+    let enabled, blocked;
     try {
         enabled = await maintenance(env.RECORDS_DB);
+        // Developers may browse while public record submissions remain paused.
+        blocked = enabled && !(read && await session(request, env));
     } catch {
         return Response.json({ error: 'Site status unavailable.' }, { status: 503, headers });
     }
-    if (status) return Response.json({ maintenance: enabled }, { headers });
-    if (enabled) {
-        if (read && /^\/data\/[A-Za-z0-9_.%~-]+\.json$/.test(path) && await session(request, env)) {
-            const result = await next();
-            const response = new Response(result.body, result);
-            response.headers.set('Cache-Control', 'private, no-store');
-            return response;
-        }
+    if (status) return Response.json({ maintenance: enabled, blocked }, { headers });
+    if (blocked) {
         const options = { status:503, headers:{...headers, 'Retry-After':'30'} };
         if (api || path.startsWith('/data/')) return Response.json({error:'Under maintenance. Please try again later.'}, options);
         return new Response(request.method === 'HEAD' ? null : notice, {
