@@ -480,7 +480,43 @@ $('discard-new').onclick = () => run(async () => {
     status('New level discarded.');
 });
 
+const maintenancePanel = $('maintenance-panel');
+const maintenanceSwitch = $('maintenance-toggle');
+let maintenanceOn;
+function showMaintenance(value) {
+    maintenanceOn = value;
+    maintenanceSwitch.setAttribute('aria-checked', String(value === true));
+    maintenanceSwitch.textContent = value === undefined ? 'Retry' : value ? 'On' : 'Off';
+    $('maintenance-note').textContent = value === undefined ? 'Cannot read site status. Retry to check.' :
+        value ? 'Public pages and new submissions are paused. The editor stays available.' :
+        'The site is public. This switch takes effect immediately without saving to GitHub.';
+}
+async function refreshMaintenance() {
+    maintenancePanel.hidden = false;
+    maintenanceSwitch.disabled = true;
+    try {
+        showMaintenance((await siteApi('maintenance')).maintenance);
+    } catch { showMaintenance(undefined); }
+    finally { maintenanceSwitch.disabled = false; }
+}
+maintenanceSwitch.onclick = async () => {
+    if (maintenanceOn === undefined) return refreshMaintenance();
+    const value = !maintenanceOn;
+    if (!confirm(value ? 'Turn on maintenance now? Visitors will only see the maintenance page and developer sign-in.' : 'Turn off maintenance and reopen the public website now?')) return;
+    maintenanceSwitch.disabled = true;
+    try {
+        showMaintenance((await siteApi('maintenance', 'PATCH', { maintenance: value })).maintenance);
+    } catch (error) {
+        await refreshMaintenance();
+        status(error.message);
+    } finally { maintenanceSwitch.disabled = false; }
+};
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !maintenancePanel.hidden && !maintenanceSwitch.disabled) refreshMaintenance();
+});
+
 async function loadWorkspace() {
+    if (useLogin) await refreshMaintenance();
     head = (await github(repo + '/git/ref/heads/' + branch)).object.sha;
     order = await readJson('_list.json', head);
     if (!Array.isArray(order) ||
@@ -568,6 +604,7 @@ $('disconnect').onclick = () => run(async () => {
     token = undefined;
     setDirty(false);
     records.replaceChildren();
+    maintenancePanel.hidden = true;
     workspace.hidden = true;
     connect.hidden = false;
     status(useLogin ? 'Signed out.' : 'Disconnected.');
@@ -590,6 +627,7 @@ $('add').onclick = () => {
 window.addEventListener('pagehide', (event) => {
     token = undefined;
     if (event.persisted) {
+        maintenancePanel.hidden = true;
         workspace.hidden = true;
         connect.hidden = false;
         status('Reconnect to GitHub to continue.');

@@ -66,7 +66,7 @@ async function countAttempt(env, request, purpose, windowSeconds) {
     return { count: row.count, key, bucket, retryAfter: (bucket + 1) * windowSeconds - now };
 }
 
-async function session(request, env) {
+export async function session(request, env) {
     const value = request.headers.get('Cookie')?.split(';').map((item) => item.trim())
         .find((item) => item.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
     if (!value || !/^[a-f0-9]{64}$/.test(value)) return;
@@ -217,6 +217,15 @@ export async function onRequest({ request, env }) {
         if (route === '/api/session' && method === 'GET') return json({ signedIn: Boolean(id) });
         if (!id) return json({ error: 'Sign in to the developer editor.' }, 401);
 
+        if (route === '/api/maintenance' && method === 'PATCH') {
+            const body = await readJson(request, 256);
+            if (typeof body?.maintenance !== 'boolean') return json({ error: 'Choose on or off.' }, 400);
+            await env.RECORDS_DB.batch([
+                env.RECORDS_DB.prepare('CREATE TABLE IF NOT EXISTS site_settings (name TEXT PRIMARY KEY, value INTEGER NOT NULL)'),
+                env.RECORDS_DB.prepare("INSERT OR REPLACE INTO site_settings (name, value) VALUES ('maintenance', ?)").bind(Number(body.maintenance))
+            ]);
+            return json({ maintenance: body.maintenance });
+        }
         if (route === '/api/logout' && method === 'POST') {
             await env.RECORDS_DB.prepare('DELETE FROM sessions WHERE id = ?').bind(id).run();
             return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });

@@ -233,3 +233,9 @@ input:hover,textarea:hover,select:hover {border-color:#69717c}
 #icon-preview,#icon-default {width:96px;height:96px;border-radius:.85rem}
 #icon-default {background:center/contain no-repeat url('/assets/default-player.svg');border-radius:0}
 #icon-file::file-selector-button {color:black;background:var(--accent);border:0;padding:.6rem;border-radius:.4rem;cursor:pointer;font-weight:700}
+
+#maintenance-panel {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;background:var(--surface);border:1px solid var(--line);padding:1rem 1.3rem;border-radius:.9rem;margin-top:1rem}
+#maintenance-panel:has([aria-checked=true]) {border-color:#fbb54c}
+#maintenance-toggle {display:flex;align-items:center;gap:.6rem;font-weight:700;min-width:6rem;justify-content:center}
+#maintenance-toggle::before {content:"";width:2.3rem;height:1.3rem;border-radius:2rem;background:radial-gradient(circle at .65rem center,#fff .44rem,transparent .48rem) #525760}
+#maintenance-toggle[aria-checked=true]::before {background:radial-gradient(circle at 1.65rem center,#151810 .44rem,transparent .48rem) #fbb54c}
