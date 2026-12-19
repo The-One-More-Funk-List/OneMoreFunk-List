@@ -200,6 +200,45 @@ async function github(request, env, url) {
     return json(upstream.ok ? data : { error: data.message || 'GitHub rejected the operation.' }, upstream.status);
 }
 
+async function announce(request, env) {
+    if (!env.DISCORD_WEBHOOK_URL) return json({ error: 'Discord secret is not configured.' }, 503);
+    const url = new URL(env.DISCORD_WEBHOOK_URL.trim());
+    if (url.protocol !== 'https:' || !['discord.com', 'discordapp.com'].includes(url.hostname) ||
+        !/^\/api\/webhooks\/\d+\/[\w-]+$/.test(url.pathname) || url.username || url.password)
+        return json({ error: 'Invalid Discord webhook configuration.' }, 503);
+    const body = await readJson(request, 200000);
+    if (!Array.isArray(body?.events) || body.events.length > 500) return json({ error: 'Invalid activity.' }, 400);
+    const embeds = [];
+    for (const e of body.events) {
+        const name = String(e.name ?? '').slice(0, 120), user = String(e.user ?? '').slice(0, 80);
+        const category = e.challenge === true ? 'Challenge' : 'Demon';
+        let title, description;
+        switch (e.type) {
+            case 'completion': title = '🏆 Level completed'; description = user + ' beat ' + name + '!'; break;
+            case 'progress': title = '📈 New progress'; description = user + ' reached ' + Number(e.percent) + '% on ' + name + '.'; break;
+            case 'pack': title = '📦 Pack completed'; description = user + ' completed ' + name + ' and earned ' + Number(e.bonus) + ' bonus points.'; break;
+            case 'level-added': title = '🆕 Level added'; description = name + ' was placed at #' + Number(e.to) + '.'; break;
+            case 'level-moved': title = '🔀 Ranking change'; description = name + ' moved from #' + Number(e.from) + ' to #' + Number(e.to) + '.'; break;
+            default: continue;
+        }
+        embeds.push({ title: category + ' · ' + title, description, color: e.challenge === true ? 0x9b59b6 : 0xe74c3c,
+            url: 'https://onemorefunk-list.pages.dev/#/activity' + (e.challenge === true ? '?list=challenges' : ''),
+            footer: { text: 'One More Funk List' } });
+    }
+    let sent = 0;
+    for (let i = 0; i < embeds.length; i += 10) {
+        const batch = embeds.slice(i, i + 10);
+        try {
+            const response = await fetch(url.href, { method: 'POST', redirect: 'error',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ embeds: batch, allowed_mentions: { parse: [] } }) });
+            if (!response.ok) return json({ error: 'Discord rejected announcements (' + response.status + '). Sent ' + sent + '.' }, 502);
+            sent += batch.length;
+        } catch { return json({ error: 'Discord could not be reached. Sent ' + sent + '.' }, 502); }
+    }
+    return json({ sent });
+}
+
 export async function onRequest({ request, env }) {
     const url = new URL(request.url);
     const route = url.pathname;
@@ -230,6 +269,7 @@ export async function onRequest({ request, env }) {
             await env.RECORDS_DB.prepare('DELETE FROM sessions WHERE id = ?').bind(id).run();
             return json({ ok: true }, 200, { 'Set-Cookie': cookie('', 0) });
         }
+        if (route === '/api/discord' && method === 'POST') return await announce(request, env);
         if (route === '/api/github') return await github(request, env, url);
         if (route === '/api/records' && method === 'GET') {
             const { results } = await env.RECORDS_DB.prepare(
