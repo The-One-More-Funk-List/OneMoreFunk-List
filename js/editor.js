@@ -810,7 +810,16 @@ form.onsubmit = (event) => {
         deleted.clear();
         if (selected) showLevel(selected, originals.get(selected));
         setDirty(false);
-        status('Saved to GitHub. The live list will update after the next deployment.');
+        const savedMessage = 'Saved to GitHub. The live list will update after the next deployment.';
+        status(savedMessage);
+        if (activity.length && useLogin) {
+            try {
+                const result = await siteApi('discord', 'POST', { events: activity });
+                status(savedMessage + ' Discord: ' + result.sent + ' announcements sent.');
+            } catch (error) {
+                status(savedMessage + ' Discord announcement failed: ' + error.message);
+            }
+        }
     }, () => {
         if (!dirty) return;
         if (selected && rank.checkValidity()) moveLevel(selected, rank.valueAsNumber - 1);
