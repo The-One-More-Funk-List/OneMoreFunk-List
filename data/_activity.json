@@ -1,5 +1,14 @@
 [
     {
+        "type": "completion",
+        "user": "MatthewQ",
+        "name": "Pearl Wave",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-19T22:42:59.023Z",
+        "challenge": true
+    },
+    {
         "type": "level-added",
         "name": "Pearl Wave 4x speed",
         "to": 2,

@@ -4,7 +4,12 @@
         "jadedanlop"
     ],
     "percentToQualify": "70",
-    "records": [],
+    "records": [
+        {
+            "user": "MatthewQ",
+            "percent": 100
+        }
+    ],
     "id": 84861114,
     "author": "jadedanlop",
     "verifier": "JacobRBLX123",
