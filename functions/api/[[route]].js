@@ -233,11 +233,14 @@ async function announce(request, env) {
         const batch = embeds.slice(i, i + 10);
         try {
             const response = await fetch(url.href, { method: 'POST', redirect: 'error',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'User-Agent': 'DiscordBot (https://onemorefunk-list.pages.dev, 1.0)' },
                 body: JSON.stringify({ embeds: batch, allowed_mentions: { parse: [] } }) });
             if (!response.ok) return json({ error: 'Discord rejected announcements (' + response.status + '). Sent ' + sent + '.' }, 502);
             sent += batch.length;
-        } catch { return json({ error: 'Discord could not be reached. Sent ' + sent + '.' }, 502); }
+         } catch (error) {
+            const detail = String(error?.message || '').replace(/https?:\/\/[^\s"'<>]+/gi, '[redacted URL]').replace(/[\w-]{20,}/g, '[redacted]').slice(0, 180);
+            return json({ error: 'Discord connection failed (v3): ' + detail + '. Sent ' + sent + '.' }, 502);
+        }
     }
     return json({ sent });
 }
