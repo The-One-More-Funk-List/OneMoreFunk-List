@@ -206,6 +206,9 @@ async function announce(request, env) {
     if (url.protocol !== 'https:' || !['discord.com', 'discordapp.com'].includes(url.hostname) ||
         !/^\/api\/webhooks\/\d+\/[\w-]+$/.test(url.pathname) || url.username || url.password)
         return json({ error: 'Invalid Discord webhook configuration.' }, 503);
+    // Use the canonical host directly; legacy discordapp.com redirects POST requests.
+    url.hostname = 'discord.com';
+    url.searchParams.set('wait', 'true');
     const body = await readJson(request, 200000);
     if (!Array.isArray(body?.events) || body.events.length > 500) return json({ error: 'Invalid activity.' }, 400);
     const embeds = [];
