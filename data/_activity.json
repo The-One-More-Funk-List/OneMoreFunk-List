@@ -1,5 +1,21 @@
 [
     {
+        "type": "level-added",
+        "name": "Pearl Wave 4x speed",
+        "to": 2,
+        "date": "2026-12-19T22:20:02.214Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "Pearl Wave 4x speed",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-19T22:20:02.214Z",
+        "challenge": true
+    },
+    {
         "type": "level-moved",
         "name": "bims level",
         "from": 31,
