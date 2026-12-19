@@ -2,6 +2,13 @@
     {
         "type": "level-moved",
         "name": "Maffstep",
+        "from": 35,
+        "to": 34,
+        "date": "2026-12-19T00:54:36.262Z"
+    },
+    {
+        "type": "level-moved",
+        "name": "Maffstep",
         "from": 34,
         "to": 35,
         "date": "2026-12-19T00:53:39.329Z"
