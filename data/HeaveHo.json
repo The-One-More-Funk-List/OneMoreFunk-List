@@ -1,8 +1,10 @@
 {
-    "id": 109185557,
+    "id": 115867730,
     "name": "Heave Ho",
     "author": "Magpipe",
-    "creators": ["Magpipe"],
+    "creators": [
+        "Magpipe"
+    ],
     "verifier": "Alexmoss27611",
     "verification": "https://youtu.be/9lbONiMe-3s",
     "percentToQualify": "70",
@@ -19,5 +21,6 @@
             "user": "JCAura",
             "percent": 76
         }
-    ]
+    ],
+    "difficulty": "Easy"
 }
