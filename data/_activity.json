@@ -1,5 +1,21 @@
 [
     {
+        "type": "level-added",
+        "name": "xo wave",
+        "to": 2,
+        "date": "2026-12-20T19:26:10.764Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "xo wave",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-20T19:26:10.764Z",
+        "challenge": true
+    },
+    {
         "type": "completion",
         "user": "MatthewQ",
         "name": "Pearl Wave",
