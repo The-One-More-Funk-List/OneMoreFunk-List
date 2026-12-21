@@ -2,6 +2,14 @@
     {
         "type": "completion",
         "user": "MatthewQ",
+        "name": "Nine Circles XII",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-21T12:51:49.265Z"
+    },
+    {
+        "type": "completion",
+        "user": "MatthewQ",
         "name": "Shiver",
         "percent": 100,
         "from": 0,

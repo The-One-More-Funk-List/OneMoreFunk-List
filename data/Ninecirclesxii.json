@@ -8,6 +8,11 @@
     "verifier": "JacobRBLX123",
     "verification": "https://youtu.be/MevL9VjHgBU",
     "percentToQualify": "80",
-    "records": [],
+    "records": [
+        {
+            "user": "MatthewQ",
+            "percent": 100
+        }
+    ],
     "difficulty": "Medium"
 }
