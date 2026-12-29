@@ -1,5 +1,19 @@
 [
     {
+        "type": "level-added",
+        "name": "X",
+        "to": 43,
+        "date": "2026-12-29T12:20:00.952Z"
+    },
+    {
+        "type": "completion",
+        "user": "Alexmoss27611",
+        "name": "X",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-29T12:20:00.952Z"
+    },
+    {
         "type": "completion",
         "user": "Alexmoss27611",
         "name": "Nine Circles XII",
