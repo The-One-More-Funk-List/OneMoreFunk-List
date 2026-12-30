@@ -4,7 +4,12 @@
         "Andromeda GMD"
     ],
     "percentToQualify": "100",
-    "records": [],
+    "records": [
+        {
+            "user": "MatthewQ",
+            "percent": 100
+        }
+    ],
     "id": 15171074,
     "author": "Andromeda GMD",
     "verifier": "JacobRBLX123",

@@ -1,5 +1,14 @@
 [
     {
+        "type": "completion",
+        "user": "MatthewQ",
+        "name": "XMas Challenge",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-30T21:00:59.312Z",
+        "challenge": true
+    },
+    {
         "type": "level-added",
         "name": "XMas Challenge",
         "to": 5,
