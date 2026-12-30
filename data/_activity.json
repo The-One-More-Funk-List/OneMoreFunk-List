@@ -1,6 +1,22 @@
 [
     {
         "type": "level-added",
+        "name": "XMas Challenge",
+        "to": 5,
+        "date": "2026-12-30T21:00:47.186Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "XMas Challenge",
+        "percent": 100,
+        "from": 0,
+        "date": "2026-12-30T21:00:47.186Z",
+        "challenge": true
+    },
+    {
+        "type": "level-added",
         "name": "X",
         "to": 43,
         "date": "2026-12-29T12:20:00.952Z"
