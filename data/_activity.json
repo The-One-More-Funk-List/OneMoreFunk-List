@@ -1,5 +1,21 @@
 [
     {
+        "type": "level-added",
+        "name": "sakupen hell WAVE 2x",
+        "to": 1,
+        "date": "2027-01-01T22:50:32.478Z",
+        "challenge": true
+    },
+    {
+        "type": "completion",
+        "user": "JacobRBLX123",
+        "name": "sakupen hell WAVE 2x",
+        "percent": 100,
+        "from": 0,
+        "date": "2027-01-01T22:50:32.478Z",
+        "challenge": true
+    },
+    {
         "type": "completion",
         "user": "MatthewQ",
         "name": "XMas Challenge",
